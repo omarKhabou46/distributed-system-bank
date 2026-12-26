@@ -1,12 +1,13 @@
 package com.enset.bankservice.service;
 
 import com.enset.bankservice.dto.BankAccountDTOResponse;
+import com.enset.bankservice.dto.BankAccountRequestDTO;
 import com.enset.bankservice.entity.BankAccount;
 
 import java.util.List;
 
 public interface BankAccountService {
-    BankAccount createBankAccount(BankAccount bankAccount);
+    BankAccount createBankAccount(BankAccountRequestDTO bankAccountRequestDTO);
     List<BankAccountDTOResponse> getAllBankAccounts();
     BankAccount getBankAccountId(String accountId);
 }

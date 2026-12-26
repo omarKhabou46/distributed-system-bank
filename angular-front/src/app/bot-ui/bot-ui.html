@@ -1,49 +1,143 @@
-<div class="container py-3">
+<div class="page-container bot-page">
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">AI Banking Assistant</h1>
+      <p class="page-subtitle">Ask questions about customers, accounts, and banking activity</p>
+    </div>
 
-  <form
-    [formGroup]="askForm"
-    (ngSubmit)="askStream()"
-    class="d-flex align-items-center gap-2 p-3"
-  >
-    <input
-      type="text"
-      formControlName="question"
-      placeholder="Ask something..."
-      class="form-control rounded-3 py-2 shadow-sm"
-    />
+    @if (messages().length > 0) {
+      <button type="button" class="btn btn-ebank-subtle" (click)="clearChat()">
+        <i class="bi bi-trash3"></i>
+        <span>Clear chat</span>
+      </button>
+    }
+  </div>
 
-    <button
-      type="submit"
-      class="btn btn-info text-white px-4 py-2 rounded-3 shadow-sm ask-btn"
-    >
-      Ask
-    </button>
-  </form>
-
-  <div class="response-box mt-3 p-4 rounded-3 shadow-sm">
-
-    @if (isLoading()) {
-      <div class="d-flex flex-column align-items-center gap-2 py-3">
-        <div class="spinner-border text-info" role="status">
-          <span class="visually-hidden">Loading...</span>
+  <!-- Chat Card -->
+  <div class="ebank-card chat-shell">
+    <!-- Chat Top Bar -->
+    <div class="ebank-card-header d-flex align-items-center justify-content-between">
+      <div class="d-flex align-items-center gap-2">
+        <div class="bot-avatar-badge">
+          <i class="bi bi-stars"></i>
         </div>
-        <span class="text-secondary small">Generating response...</span>
+        <div>
+          <div class="fw-semibold lh-sm">E-Bank Copilot</div>
+          <div class="bot-status">
+            @if (isLoading()) {
+              <span class="typing-dot"></span> Generating response...
+            } @else {
+              <span class="online-dot"></span> Ready to help
+            }
+          </div>
+        </div>
       </div>
-    } @else {
-      @if (response()) {
-        <div class="d-flex align-items-start gap-2">
-          <i class="bi bi-robot text-info fs-4"></i>
-          <div class="response-text">
-            <markdown [data]="response()" ></markdown>
+
+      <span class="id-pill">Streaming Enabled</span>
+    </div>
+
+    <!-- Messages Area -->
+    <div #messagesContainer class="chat-messages">
+      @if (messages().length === 0) {
+        <div class="chat-welcome">
+          <div class="welcome-icon">
+            <i class="bi bi-robot"></i>
+          </div>
+          <h2 class="h5 fw-bold mb-2">How can I help you today?</h2>
+          <p class="text-muted small mb-4 welcome-desc">
+            Ask anything about your bank customers, account balances, or recent records.
+          </p>
+
+          <div class="prompt-grid">
+            @for (prompt of suggestedPrompts; track prompt) {
+              <button
+                type="button"
+                class="prompt-chip"
+                (click)="usePrompt(prompt)"
+              >
+                <i class="bi bi-chat-left-text"></i>
+                <span>{{ prompt }}</span>
+              </button>
+            }
           </div>
         </div>
       } @else {
-        <p class="text-muted text-center mb-0">
-          Ask a question to get started.
-        </p>
+        <div class="message-list">
+          @for (message of messages(); track message.id) {
+            <div
+              class="message-row"
+              [class.message-row-user]="message.role === 'user'"
+              [class.message-row-assistant]="message.role === 'assistant'"
+            >
+              @if (message.role === 'assistant') {
+                <div class="msg-avatar msg-avatar-bot">
+                  <i class="bi bi-stars"></i>
+                </div>
+              }
+
+              <div
+                class="message-bubble"
+                [class.bubble-user]="message.role === 'user'"
+                [class.bubble-assistant]="message.role === 'assistant'"
+                [class.bubble-error]="message.isError"
+              >
+                @if (message.role === 'user') {
+                  <div class="user-text">{{ message.content }}</div>
+                } @else if (message.isStreaming && !message.content) {
+                  <div class="d-flex align-items-center gap-2 text-muted small py-1">
+                    <span class="spinner-border spinner-border-sm text-primary" role="status"></span>
+                    <span>Thinking...</span>
+                  </div>
+                } @else {
+                  <div class="assistant-markdown">
+                    <markdown [data]="message.content"></markdown>
+                  </div>
+                }
+
+                <div class="message-meta">
+                  <span>{{ message.timestamp | date: 'HH:mm' }}</span>
+                  @if (message.isStreaming && message.content) {
+                    <span class="streaming-tag">Streaming</span>
+                  }
+                </div>
+              </div>
+
+              @if (message.role === 'user') {
+                <div class="msg-avatar msg-avatar-user">
+                  <i class="bi bi-person-fill"></i>
+                </div>
+              }
+            </div>
+          }
+        </div>
       }
-    }
+    </div>
 
+    <!-- Composer -->
+    <form [formGroup]="askForm" (ngSubmit)="askStream()" class="chat-composer">
+      <input
+        type="text"
+        formControlName="question"
+        placeholder="Ask the banking assistant..."
+        class="form-control composer-input"
+        [attr.disabled]="isLoading() ? true : null"
+        aria-label="Ask a question"
+      />
+
+      <button
+        type="submit"
+        class="btn btn-ebank-primary composer-send"
+        [disabled]="askForm.invalid || isLoading()"
+      >
+        @if (isLoading()) {
+          <span class="spinner-border spinner-border-sm" role="status"></span>
+          <span>Sending</span>
+        } @else {
+          <i class="bi bi-send-fill"></i>
+          <span>Send</span>
+        }
+      </button>
+    </form>
   </div>
-
 </div>

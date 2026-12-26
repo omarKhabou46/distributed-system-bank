@@ -1,33 +1,239 @@
+<div class="page-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Bank Accounts</h1>
+      <p class="page-subtitle">Monitor customer accounts, balances, and account types</p>
+    </div>
 
-<div class="p-5">
+    <button
+      type="button"
+      class="btn btn-ebank-primary"
+      (click)="loadAccounts()"
+      [disabled]="isLoading()"
+    >
+      <i class="bi bi-arrow-clockwise" [class.icon-spin]="isLoading()"></i>
+      <span>Refresh</span>
+    </button>
+  </div>
 
-  @if (isLoading()) {
-    <span class="inline-block h-7 w-16 rounded bg-slate-100 animate-pulse"></span>
-  } @else {
-    @if (accounts().length === 0) {
-      <p>Aucun compte bancaire disponible.</p>
-    } @else {
-      <table class="table">
-        <thead>
-        <tr>
-          <th>Id</th><th>Balance</th><th>CreatedAt</th><th>Type</th><th>CustomerId</th><th>CustomerName</th>
-        </tr>
-        </thead>
-        <tbody>
-          @for (account of accounts(); track account.id) {
-            <tr>
-              <td>{{account.id}}</td>
-              <td>{{account.balance | number:'1.2-2'}}</td>
-              <td>{{account.createdAt | date: "dd/MM/yyyy HH:MM"}}</td>
-              <td>{{account.type}}</td>
-              <td>{{account.customerId}}</td>
-              <td>{{account.customerName}}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    }
+  <!-- Summary KPIs -->
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Total Accounts</div>
+          <div class="stat-value">{{ accounts().length }}</div>
+        </div>
+        <div class="stat-icon stat-icon-primary">
+          <i class="bi bi-wallet2"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Total Balance</div>
+          <div class="stat-value">{{ totalBalance() | number: '1.2-2' }}</div>
+        </div>
+        <div class="stat-icon stat-icon-success">
+          <i class="bi bi-cash-stack"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Current Accounts</div>
+          <div class="stat-value">{{ currentAccountsCount() }}</div>
+        </div>
+        <div class="stat-icon stat-icon-info">
+          <i class="bi bi-credit-card-2-front"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Saving Accounts</div>
+          <div class="stat-value">{{ savingAccountsCount() }}</div>
+        </div>
+        <div class="stat-icon stat-icon-warning">
+          <i class="bi bi-piggy-bank"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error -->
+  @if (errorMessage()) {
+    <div class="ebank-alert-danger mb-4" role="alert">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+        <span>{{ errorMessage() }}</span>
+      </div>
+      <button type="button" class="btn btn-sm btn-outline-danger rounded-3" (click)="loadAccounts()">
+        Retry
+      </button>
+    </div>
   }
-  
-  
+
+  <!-- Accounts Table Card -->
+  <div class="ebank-card">
+    <div class="ebank-card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <div class="d-flex align-items-center gap-2">
+          <h2 class="h6 fw-bold mb-0">Accounts Overview</h2>
+          <span class="id-pill">{{ filteredAccounts().length }}</span>
+        </div>
+
+        <div class="filter-pills" role="group" aria-label="Filter by account type">
+          <button
+            type="button"
+            class="filter-pill-btn"
+            [class.active]="selectedType() === 'ALL'"
+            (click)="setTypeFilter('ALL')"
+          >
+            All
+          </button>
+          <button
+            type="button"
+            class="filter-pill-btn"
+            [class.active]="selectedType() === AccountType.CURRENT_ACCOUNT"
+            (click)="setTypeFilter(AccountType.CURRENT_ACCOUNT)"
+          >
+            Current
+          </button>
+          <button
+            type="button"
+            class="filter-pill-btn"
+            [class.active]="selectedType() === AccountType.SAVING_ACCOUNT"
+            (click)="setTypeFilter(AccountType.SAVING_ACCOUNT)"
+          >
+            Saving
+          </button>
+        </div>
+      </div>
+
+      <div class="search-input-group">
+        <i class="bi bi-search search-icon"></i>
+        <input
+          type="text"
+          class="form-control"
+          placeholder="Search by customer or ID..."
+          [value]="searchTerm()"
+          (input)="onSearch($event)"
+          aria-label="Search accounts"
+        />
+        @if (searchTerm()) {
+          <button
+            type="button"
+            class="search-clear"
+            (click)="searchTerm.set('')"
+            aria-label="Clear search"
+          >
+            <i class="bi bi-x-lg"></i>
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (isLoading()) {
+      <div class="state-panel">
+        <div class="spinner-border text-primary mb-3" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="text-muted mb-0">Loading bank accounts...</p>
+      </div>
+    } @else if (accounts().length === 0) {
+      <div class="state-panel">
+        <div class="state-icon">
+          <i class="bi bi-wallet2"></i>
+        </div>
+        <h3 class="h6 fw-semibold mb-1">No bank accounts available</h3>
+        <p class="text-muted small mb-0">Accounts will appear here once opened for customers.</p>
+      </div>
+    } @else if (filteredAccounts().length === 0) {
+      <div class="state-panel">
+        <div class="state-icon">
+          <i class="bi bi-funnel"></i>
+        </div>
+        <h3 class="h6 fw-semibold mb-1">No matching accounts</h3>
+        <p class="text-muted small mb-3">
+          Try adjusting your search query or account type filter.
+        </p>
+        <button type="button" class="btn btn-ebank-subtle" (click)="clearFilters()">
+          Reset filters
+        </button>
+      </div>
+    } @else {
+      <div class="table-responsive">
+        <table class="table ebank-table align-middle">
+          <thead>
+            <tr>
+              <th>Account ID</th>
+              <th>Customer</th>
+              <th>Type</th>
+              <th class="text-end">Balance</th>
+              <th>Created At</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (account of filteredAccounts(); track account.id) {
+              <tr>
+                <td>
+                  <span class="id-pill">#{{ account.id }}</span>
+                </td>
+
+                <td>
+                  <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-circle" [class]="getAvatarTone(account.customerId)">
+                      {{ getInitials(account.customerName) }}
+                    </div>
+                    <div>
+                      <div class="fw-semibold">{{ account.customerName || 'Unknown Customer' }}</div>
+                      <div class="customer-sub">Customer #{{ account.customerId }}</div>
+                    </div>
+                  </div>
+                </td>
+
+                <td>
+                  @if (isSavingAccount(account.type)) {
+                    <span class="badge-soft-success">
+                      <i class="bi bi-piggy-bank me-1"></i>
+                      {{ formatAccountType(account.type) }}
+                    </span>
+                  } @else {
+                    <span class="badge-soft-primary">
+                      <i class="bi bi-credit-card-2-front me-1"></i>
+                      {{ formatAccountType(account.type) }}
+                    </span>
+                  }
+                </td>
+
+                <td class="text-end">
+                  <span
+                    class="balance-amount tabular-nums"
+                    [class.balance-negative]="account.balance < 0"
+                  >
+                    {{ account.balance | number: '1.2-2' }}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="date-cell tabular-nums">
+                    <i class="bi bi-calendar3 me-1"></i>
+                    {{ account.createdAt | date: 'MMM d, y, HH:mm' }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
 </div>

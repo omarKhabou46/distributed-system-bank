@@ -1,0 +1,13 @@
+.customer-email {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--ebank-muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: color 0.15s ease;
+}
+
+.customer-email:hover {
+  color: var(--ebank-primary);
+}
