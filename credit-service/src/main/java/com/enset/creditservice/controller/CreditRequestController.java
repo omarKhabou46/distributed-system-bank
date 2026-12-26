@@ -15,6 +15,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/credit-service")
 @RequiredArgsConstructor
+@CrossOrigin("*")
 public class CreditRequestController {
 
     private final CreditRequestService creditRequestService;
@@ -24,6 +25,7 @@ public class CreditRequestController {
     public ResponseEntity<CreditRequest> createRequest(
             @RequestBody CreditRequestDTO dto
     ) {
+
         CreditRequest request = creditRequestService.createRequest(
                 dto.amount(),
                 dto.duration(),
