@@ -1,0 +1,20 @@
+.customer-sub {
+  font-size: 0.78rem;
+  color: var(--ebank-muted);
+}
+
+.balance-amount {
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--ebank-ink);
+}
+
+.balance-negative {
+  color: var(--ebank-danger);
+}
+
+.date-cell {
+  font-size: 0.86rem;
+  color: var(--ebank-muted);
+  white-space: nowrap;
+}

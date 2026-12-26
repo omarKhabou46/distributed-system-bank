@@ -4,6 +4,7 @@ import com.enset.bankservice.client.CustomerClient;
 import com.enset.bankservice.client.dto.Customer;
 import com.enset.bankservice.dao.BankAccountRepo;
 import com.enset.bankservice.dto.BankAccountDTOResponse;
+import com.enset.bankservice.dto.BankAccountRequestDTO;
 import com.enset.bankservice.entity.BankAccount;
 import com.enset.bankservice.exception.BankAccountNotFoundException;
 import com.enset.bankservice.mapper.BankAccountMapper;
@@ -29,18 +30,19 @@ public class BankAccountServiceImpl implements BankAccountService {
     @Override
     public BankAccount createBankAccount(
             @McpToolParam(description = "The bank account details: balance, type, and customerId")
-            BankAccount bankAccount) {
+            BankAccountRequestDTO bankAccountRequestDTO) {
 
         Customer customer = customerClient.getCustomerById(
-                bankAccount.getCustomerId()
+                bankAccountRequestDTO.getCustomerId()
         );
 
         if (customer == null) {
             throw new IllegalArgumentException(
-                    "Customer not found: " + bankAccount.getCustomerId()
+                    "Customer not found: " + bankAccountRequestDTO.getCustomerId()
             );
         }
 
+        BankAccount bankAccount = bankAccountMapper.fromRequesttoDTO(bankAccountRequestDTO);
         bankAccount.setCustomer(customer);
 
         return bankAccountRepo.save(bankAccount);

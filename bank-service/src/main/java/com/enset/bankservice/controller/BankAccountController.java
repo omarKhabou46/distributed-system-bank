@@ -1,6 +1,7 @@
 package com.enset.bankservice.controller;
 
 import com.enset.bankservice.dto.BankAccountDTOResponse;
+import com.enset.bankservice.dto.BankAccountRequestDTO;
 import com.enset.bankservice.entity.BankAccount;
 import com.enset.bankservice.service.BankAccountService;
 import lombok.RequiredArgsConstructor;
@@ -17,8 +18,8 @@ public class BankAccountController {
     private final BankAccountService bankAccountService;
 
     @PostMapping
-    public ResponseEntity<BankAccount> createBankAccount(@RequestBody BankAccount bankAccount) {
-        return ResponseEntity.ok(bankAccountService.createBankAccount(bankAccount));
+    public ResponseEntity<BankAccount> createBankAccount(@RequestBody BankAccountRequestDTO requestDTO) {
+        return ResponseEntity.ok(bankAccountService.createBankAccount(requestDTO));
     }
 
     @GetMapping("/accounts")
