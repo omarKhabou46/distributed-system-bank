@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { Accounts } from './accounts/accounts';
 import { BotUi } from './bot-ui/bot-ui';
+import { Credits } from './credits/credits';
 import { Customers } from './customers/customers';
 
 export const routes: Routes = [
@@ -16,6 +17,10 @@ export const routes: Routes = [
   {
     path: 'accounts',
     component: Accounts
+  },
+  {
+    path: 'credits',
+    component: Credits
   },
   {
     path: 'botUi',

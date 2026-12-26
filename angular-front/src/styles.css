@@ -234,6 +234,24 @@ body {
   font-size: 0.78rem;
 }
 
+.badge-soft-warning {
+  background: var(--ebank-warning-soft);
+  color: var(--ebank-warning);
+  font-weight: 600;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+}
+
+.badge-soft-danger {
+  background: var(--ebank-danger-soft);
+  color: var(--ebank-danger);
+  font-weight: 600;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
