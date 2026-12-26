@@ -10,4 +10,7 @@ public interface BankAccountService {
     BankAccount createBankAccount(BankAccountRequestDTO bankAccountRequestDTO);
     List<BankAccountDTOResponse> getAllBankAccounts();
     BankAccount getBankAccountId(String accountId);
+    void crediter(String accountId, double montant);
+    void debiter(String accountId, double montant);
+
 }
