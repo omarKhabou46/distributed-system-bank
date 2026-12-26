@@ -9,6 +9,7 @@
         <option value="$PROJECT_DIR$/gatway-service/pom.xml" />
         <option value="$PROJECT_DIR$/discovery-service/pom.xml" />
         <option value="$PROJECT_DIR$/chatbot-service/pom.xml" />
+        <option value="$PROJECT_DIR$/credit-service/pom.xml" />
       </list>
     </option>
   </component>
