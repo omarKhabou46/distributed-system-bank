@@ -1,6 +1,7 @@
 package com.enset.creditservice.service;
 
 import com.enset.creditservice.entity.CreditRequest;
+import com.enset.creditservice.entity.enumiration.CreditRequestChannel;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.mcp.annotation.McpTool;
@@ -16,6 +17,7 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Component
@@ -32,7 +34,7 @@ public class CreditRequestMcpTools {
     @Value("${credit.mcp.trusted-chatbot-client-id:chatbot-service}")
     private String trustedChatbotClientId;
 
-    private String getAuthenticatedCustomerEmail() {
+    private AuthenticatedCaller resolveAuthenticatedCaller() {
         Authentication authentication =
                 SecurityContextHolder.getContext().getAuthentication();
 
@@ -51,7 +53,7 @@ public class CreditRequestMcpTools {
                 String delegatedEmail = request.getHeader(DELEGATED_USER_EMAIL_HEADER);
 
                 if (StringUtils.hasText(delegatedSub) && StringUtils.hasText(delegatedEmail)) {
-                    return delegatedEmail.trim();
+                    return new AuthenticatedCaller(delegatedEmail.trim(), CreditRequestChannel.TELEGRAM);
                 }
                 throw new IllegalStateException("Delegated Telegram customer identity headers are missing");
             }
@@ -63,7 +65,7 @@ public class CreditRequestMcpTools {
             throw new IllegalStateException("Customer email not found in JWT");
         }
 
-        return email.trim();
+        return new AuthenticatedCaller(email.trim(), CreditRequestChannel.ANGULAR);
     }
 
     private boolean isTrustedChatbotService(Jwt jwt) {
@@ -117,21 +119,17 @@ public class CreditRequestMcpTools {
             )
             String reason
     ) {
-        String customerEmail = getAuthenticatedCustomerEmail();
+        AuthenticatedCaller caller = resolveAuthenticatedCaller();
 
         CreditRequest request = creditRequestService.createRequest(
                 amount,
                 duration,
                 reason,
-                customerEmail
+                caller.email(),
+                caller.channel()
         );
 
-        return new CreditRequestResult(
-                request.getReference(),
-                request.getAmount(),
-                request.getDuration(),
-                request.getStatus().name()
-        );
+        return toResult(request);
     }
 
     @McpTool(
@@ -142,23 +140,37 @@ public class CreditRequestMcpTools {
                 """
     )
     public List<CreditRequestResult> getMyCreditRequests() {
-        String customerEmail = getAuthenticatedCustomerEmail();
+        AuthenticatedCaller caller = resolveAuthenticatedCaller();
 
-        return creditRequestService.getMyRequests(customerEmail)
+        return creditRequestService.getMyRequests(caller.email())
                 .stream()
-                .map(request -> new CreditRequestResult(
-                        request.getReference(),
-                        request.getAmount(),
-                        request.getDuration(),
-                        request.getStatus().name()
-                ))
+                .map(this::toResult)
                 .toList();
     }
+
+    private CreditRequestResult toResult(CreditRequest request) {
+        return new CreditRequestResult(
+                request.getReference(),
+                request.getAmount(),
+                request.getDuration(),
+                request.getStatus().name(),
+                request.getChannel() != null ? request.getChannel().name() : CreditRequestChannel.ANGULAR.name(),
+                request.getReasonOfBank(),
+                request.getCreatedAt(),
+                request.getDecidedAt()
+        );
+    }
+
+    private record AuthenticatedCaller(String email, CreditRequestChannel channel) {}
 
     public record CreditRequestResult(
             String reference,
             BigDecimal amount,
             Integer duration,
-            String status
+            String status,
+            String channel,
+            String decisionReason,
+            LocalDateTime createdAt,
+            LocalDateTime decidedAt
     ) {}
 }
