@@ -86,7 +86,6 @@ export class Credits implements OnInit {
       }
       return (
         String(credit.id).toLowerCase().includes(query) ||
-        String(credit.customerId ?? '').toLowerCase().includes(query) ||
         (credit.reasonOfCustomer ?? credit.reason ?? '').toLowerCase().includes(query) ||
         String(credit.status ?? '').toLowerCase().includes(query)
       );
@@ -131,7 +130,6 @@ export class Credits implements OnInit {
   openModal(): void {
     this.formErrorMessage.set(null);
     this.creditForm.reset({
-      clientId: '',
       amount: null,
       duration: 12,
       reason: '',
@@ -155,7 +153,6 @@ export class Credits implements OnInit {
     const payload: CreditRequestModel = {
       amount: Number(raw.amount),
       duration: Math.trunc(Number(raw.duration)),
-      clientId: String(raw.clientId ?? '').trim(),
       reason: String(raw.reason ?? '').trim(),
     };
 

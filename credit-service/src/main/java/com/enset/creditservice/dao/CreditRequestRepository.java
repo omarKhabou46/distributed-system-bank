@@ -12,9 +12,10 @@ public interface CreditRequestRepository
 
     Optional<CreditRequest> findByReference(String reference);
 
-    List<CreditRequest> findByCustomerId(String clientId);
-
+    List<CreditRequest> findAllByCustomerEmail(String customerEmail);
+    
     List<CreditRequest> findByStatus(CreditRequestStatus status);
 
     boolean existsByReference(String reference);
+
 }

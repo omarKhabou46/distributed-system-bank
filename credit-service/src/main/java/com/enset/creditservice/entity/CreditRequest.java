@@ -24,7 +24,7 @@ public class CreditRequest {
     private String reference;
 
     @Column(nullable = false)
-    private String customerId;
+    private String customerEmail;
 
     @Column(nullable = false, precision = 15, scale = 2)
     private BigDecimal amount;

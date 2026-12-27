@@ -350,21 +350,6 @@
           </div>
         }
 
-        <div class="mb-3">
-          <label for="creditClientId" class="form-label fw-semibold small">Client ID</label>
-          <input
-            id="creditClientId"
-            type="text"
-            class="form-control ebank-input"
-            formControlName="clientId"
-            placeholder="Enter client ID (e.g. 1 or CLT-001)"
-            [class.is-invalid]="isFieldInvalid('clientId')"
-          />
-          @if (isFieldInvalid('clientId')) {
-            <div class="invalid-feedback">Client ID is required.</div>
-          }
-        </div>
-
         <div class="row g-3 mb-3">
           <div class="col-12 col-sm-6">
             <label for="creditAmount" class="form-label fw-semibold small">Amount</label>
@@ -468,7 +453,7 @@
               {{ decisionAction() === 'accept' ? 'Accept Credit Request' : 'Reject Credit Request' }}
             </h2>
             <p class="text-muted small mb-0">
-              Credit #{{ credit.id }} · Client {{ ('#' + credit.customerId) }}
+              Credit #{{ credit.id }} · Client {{ ('#' + credit.customerEmail) }}
             </p>
           </div>
         </div>

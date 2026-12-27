@@ -9,6 +9,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,14 +26,15 @@ public class CreditRequestController {
     @PreAuthorize("hasRole('CLIENT')")
     @PostMapping
     public ResponseEntity<CreditRequest> createRequest(
-            @RequestBody CreditRequestDTO dto
+            @RequestBody CreditRequestDTO dto, @AuthenticationPrincipal Jwt jwt
     ) {
 
+        String customerEmail = jwt.getClaimAsString("email");
         CreditRequest request = creditRequestService.createRequest(
                 dto.amount(),
                 dto.duration(),
-                dto.clientId(),
-                dto.reason()
+                dto.reason(),
+                customerEmail
         );
 
         return ResponseEntity
@@ -43,10 +46,12 @@ public class CreditRequestController {
     @PreAuthorize("hasRole('CLIENT')")
     @GetMapping("/my-requests")
     public ResponseEntity<List<CreditRequest>> getMyRequests(
-            @RequestParam String clientId
+            @AuthenticationPrincipal Jwt jwt
     ) {
+        String customerEmail = jwt.getClaimAsString("email");
+
         return ResponseEntity.ok(
-                creditRequestService.getMyRequests(clientId)
+                creditRequestService.getMyRequests(customerEmail)
         );
     }
 

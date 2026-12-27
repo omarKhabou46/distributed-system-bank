@@ -7,7 +7,6 @@ export enum CreditStatus {
 export interface CreditRequestModel {
   amount: number;
   duration: number;
-  clientId: string;
   reason: string;
 }
 
@@ -21,7 +20,7 @@ export interface CreditResponseModel {
   amount: number;
   reference: string;
   duration: number;
-  customerId?: string;
+  customerEmail?: string;
   reason?: string;
   reasonOfCustomer?: string;
   status: CreditStatus | string;
