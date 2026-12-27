@@ -1,33 +1,34 @@
 import { Component, computed, HostListener, inject, OnInit, signal } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { CreditsService } from '../services/credit/credits-service';
-import { CustomersService } from '../services/customers/customers';
 import { AuthService } from '../core/auth/auth.service';
 import {
+  CreditChannel,
   CreditDecisionRequestModel,
   CreditRequestModel,
   CreditResponseModel,
   CreditStatus,
 } from '../models/credit-model';
-import { Customer } from '../models/customer-model';
+import { normalizeCreditChannel, normalizeCreditStatus } from './credit-metrics.utils';
 
 type CreditStatusFilter = 'ALL' | CreditStatus;
 type DecisionAction = 'accept' | 'reject';
 
 @Component({
-  imports: [ReactiveFormsModule, DecimalPipe],
+  imports: [ReactiveFormsModule, DecimalPipe, DatePipe, RouterLink],
   selector: 'app-credits',
   styleUrl: './credits.css',
   templateUrl: './credits.html',
 })
 export class Credits implements OnInit {
   private readonly creditsService = inject(CreditsService);
-  private readonly customersService = inject(CustomersService);
   private readonly authService = inject(AuthService);
   private readonly fb = inject(FormBuilder);
 
   readonly CreditStatus = CreditStatus;
+  readonly CreditChannel = CreditChannel;
   readonly isAdmin = this.authService.isAdmin;
   readonly isClient = this.authService.isClient;
 
@@ -75,6 +76,10 @@ export class Credits implements OnInit {
     () => this.credits().filter((c) => this.normalizeStatus(c.status) === CreditStatus.ACCEPTED).length
   );
 
+  rejectedCount = computed(
+    () => this.credits().filter((c) => this.normalizeStatus(c.status) === CreditStatus.REJECTED).length
+  );
+
   filteredCredits = computed(() => {
     const query = this.searchTerm().trim().toLowerCase();
     const statusFilter = this.selectedStatus();
@@ -92,6 +97,8 @@ export class Credits implements OnInit {
         (credit.reference ?? '').toLowerCase().includes(query) ||
         (credit.customerEmail ?? '').toLowerCase().includes(query) ||
         (credit.reasonOfCustomer ?? credit.reason ?? '').toLowerCase().includes(query) ||
+        (credit.reasonOfBank ?? '').toLowerCase().includes(query) ||
+        String(credit.channel ?? '').toLowerCase().includes(query) ||
         String(credit.status ?? '').toLowerCase().includes(query)
       );
     });
@@ -135,7 +142,6 @@ export class Credits implements OnInit {
     });
   }
 
-
   openModal(): void {
     this.formErrorMessage.set(null);
     this.creditForm.reset({
@@ -177,7 +183,8 @@ export class Credits implements OnInit {
         } else {
           this.loadCredits();
         }
-        this.showSuccess('Credit request submitted successfully.');
+        const refLabel = created?.reference ? ` Reference: ${created.reference}` : '';
+        this.showSuccess(`Credit request submitted successfully.${refLabel}`);
       },
       error: (err) => {
         console.error('Failed to create credit:', err);
@@ -190,6 +197,9 @@ export class Credits implements OnInit {
   }
 
   openDecisionModal(credit: CreditResponseModel, action: DecisionAction): void {
+    if (!this.isPending(credit.status)) {
+      return;
+    }
     this.decisionCredit.set(credit);
     this.decisionAction.set(action);
     this.decisionErrorMessage.set(null);
@@ -214,25 +224,16 @@ export class Credits implements OnInit {
 
     if (!credit || !action) return;
 
-
-
     this.isSubmittingDecision.set(true);
     this.decisionErrorMessage.set(null);
-    var payload: CreditDecisionRequestModel;
-    if(action === "accept") {
-       payload = {
-         status: CreditStatus.ACCEPTED,
-        reason: this.decisionForm.getRawValue().reason!.trim()
-      };
-    }else {
-      payload = {
-        status: CreditStatus.REJECTED,
-        reason: this.decisionForm.getRawValue().reason!.trim()
-      };
-    }
+
+    const payload: CreditDecisionRequestModel = {
+      status: action === 'accept' ? CreditStatus.ACCEPTED : CreditStatus.REJECTED,
+      reason: String(this.decisionForm.getRawValue().reason ?? '').trim(),
+    };
 
     this.creditsService.makeDecision(credit.reference, payload).subscribe({
-      next: (updated) => {
+      next: () => {
         this.loadCredits();
         this.isSubmittingDecision.set(false);
         this.decisionCredit.set(null);
@@ -248,11 +249,11 @@ export class Credits implements OnInit {
         console.error(`Failed to ${action} credit:`, err);
 
         this.decisionErrorMessage.set(
-          `Failed to ${action} credit ${credit.reference}.`
+          err?.error?.message ?? `Failed to ${action} credit ${credit.reference}.`
         );
 
         this.isSubmittingDecision.set(false);
-      }
+      },
     });
   }
 
@@ -274,14 +275,7 @@ export class Credits implements OnInit {
   }
 
   normalizeStatus(status: string | CreditStatus | undefined): CreditStatus {
-    const value = String(status ?? 'PENDING').toUpperCase();
-    if (value === 'ACCEPTED' || value === 'APPROVED') {
-      return CreditStatus.ACCEPTED;
-    }
-    if (value === 'REJECTED' || value === 'REFUSED' || value === 'DECLINED') {
-      return CreditStatus.REJECTED;
-    }
-    return CreditStatus.PENDING;
+    return normalizeCreditStatus(status);
   }
 
   formatStatus(status: string | CreditStatus | undefined): string {
@@ -296,12 +290,24 @@ export class Credits implements OnInit {
     }
   }
 
+  isPending(status: string | CreditStatus | undefined): boolean {
+    return this.normalizeStatus(status) === CreditStatus.PENDING;
+  }
+
   isAccepted(status: string | CreditStatus | undefined): boolean {
     return this.normalizeStatus(status) === CreditStatus.ACCEPTED;
   }
 
   isRejected(status: string | CreditStatus | undefined): boolean {
     return this.normalizeStatus(status) === CreditStatus.REJECTED;
+  }
+
+  isTelegramChannel(channel: string | CreditChannel | undefined): boolean {
+    return normalizeCreditChannel(channel) === CreditChannel.TELEGRAM;
+  }
+
+  formatChannel(channel: string | CreditChannel | undefined): string {
+    return this.isTelegramChannel(channel) ? 'Telegram' : 'Angular';
   }
 
   isFieldInvalid(fieldName: 'amount' | 'duration' | 'reason'): boolean {

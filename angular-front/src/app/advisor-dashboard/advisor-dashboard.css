@@ -1,0 +1,161 @@
+.period-indicator-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.85rem;
+  border-radius: 999px;
+  background: var(--ebank-primary-soft);
+  color: var(--ebank-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.period-filter-body { padding: 1rem 1.25rem; }
+
+.filter-section-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ebank-muted);
+}
+
+.date-range-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.date-input-field { min-width: 155px; }
+
+.ebank-date-input {
+  margin-top: 0.25rem;
+  border-radius: 10px;
+  border-color: var(--ebank-border-strong);
+  font-size: 0.88rem;
+  padding: 0.42rem 0.7rem;
+}
+
+.ebank-date-input:focus {
+  border-color: var(--ebank-primary);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+}
+
+.date-action-buttons,
+.action-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.date-validation-error {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--ebank-danger);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.stat-meta { font-size: 0.78rem; color: var(--ebank-muted); margin-top: 0.25rem; }
+.insight-card { padding: 1.2rem 1.35rem; }
+
+.distribution-track {
+  height: 12px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  overflow: hidden;
+  display: flex;
+}
+
+.dist-segment { height: 100%; transition: width 0.25s ease; }
+.dist-pending, .dot-pending { background: var(--ebank-warning); }
+.dist-accepted, .dot-accepted { background: var(--ebank-success); }
+.dist-rejected, .dot-rejected { background: var(--ebank-danger); }
+
+.distribution-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  font-size: 0.84rem;
+  color: var(--ebank-muted);
+}
+
+.legend-item { display: inline-flex; align-items: center; gap: 0.45rem; }
+.legend-item strong { color: var(--ebank-ink); }
+.legend-dot { width: 9px; height: 9px; border-radius: 50%; }
+
+.channel-bar-track { height: 8px; border-radius: 999px; background: #f1f5f9; overflow: hidden; }
+.channel-bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+.fill-angular { background: var(--ebank-primary); }
+.fill-telegram { background: var(--ebank-info); }
+
+.reason-snippet {
+  max-width: 210px;
+  font-size: 0.78rem;
+  color: var(--ebank-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dashboard-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.dashboard-modal-card {
+  width: 100%;
+  max-width: 520px;
+  background: #fff;
+  border: 1px solid var(--ebank-border);
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+  overflow: hidden;
+}
+
+.dashboard-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.1rem 1.3rem;
+  border-bottom: 1px solid var(--ebank-border);
+}
+
+.dashboard-modal-body { padding: 1.3rem; }
+
+.modal-title-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
+.modal-icon-accept { background: var(--ebank-success-soft); color: var(--ebank-success); }
+.modal-icon-reject { background: var(--ebank-danger-soft); color: var(--ebank-danger); }
+
+.decision-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid var(--ebank-border);
+}
+
+.decision-summary-label { display: block; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; color: var(--ebank-muted); }
+.decision-summary-value { font-size: 0.94rem; font-weight: 700; color: var(--ebank-ink); }
+.ebank-input { border-radius: 10px; border-color: var(--ebank-border-strong); font-size: 0.92rem; }

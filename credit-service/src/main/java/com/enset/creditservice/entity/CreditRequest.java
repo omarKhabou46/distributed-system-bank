@@ -1,8 +1,9 @@
 package com.enset.creditservice.entity;
+
+import com.enset.creditservice.entity.enumiration.CreditRequestChannel;
 import com.enset.creditservice.entity.enumiration.CreditRequestStatus;
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -36,9 +37,29 @@ public class CreditRequest {
     @Column(nullable = false)
     private CreditRequestStatus status;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private CreditRequestChannel channel;
+
     private String reasonOfCustomer;
+
     private String reasonOfBank;
-    @CreationTimestamp
+
+    @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    private LocalDateTime decidedAt;
+
+    @PrePersist
+    void onCreate() {
+        if (this.createdAt == null) {
+            this.createdAt = LocalDateTime.now();
+        }
+        if (this.channel == null) {
+            this.channel = CreditRequestChannel.ANGULAR;
+        }
+        if (this.status == null) {
+            this.status = CreditRequestStatus.PENDING;
+        }
+    }
 }

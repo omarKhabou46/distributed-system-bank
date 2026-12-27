@@ -149,6 +149,92 @@ body {
   color: var(--ebank-warning);
 }
 
+.stat-icon-danger {
+  background: var(--ebank-danger-soft);
+  color: var(--ebank-danger);
+}
+
+.ebank-alert-success {
+  background: var(--ebank-success-soft);
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+  border-radius: 12px;
+  padding: 0.85rem 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.btn-close-banner {
+  border: none;
+  background: transparent;
+  color: inherit;
+  opacity: 0.75;
+  padding: 0.25rem;
+  line-height: 1;
+  border-radius: 6px;
+}
+
+.btn-close-banner:hover {
+  opacity: 1;
+}
+
+.channel-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.26rem 0.62rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.channel-angular {
+  background: var(--ebank-primary-soft);
+  color: var(--ebank-primary);
+}
+
+.channel-telegram {
+  background: var(--ebank-info-soft);
+  color: var(--ebank-info);
+}
+
+.btn-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.34rem 0.68rem;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  transition: all 0.14s ease;
+}
+
+.btn-action:disabled { opacity: 0.42; cursor: not-allowed; }
+.btn-action-accept { background: var(--ebank-success-soft); color: var(--ebank-success); border-color: #a7f3d0; }
+.btn-action-accept:hover:not(:disabled) { background: var(--ebank-success); color: #fff; }
+.btn-action-reject { background: var(--ebank-danger-soft); color: var(--ebank-danger); border-color: #fecaca; }
+.btn-action-reject:hover:not(:disabled) { background: var(--ebank-danger); color: #fff; }
+
+.btn-confirm-accept,
+.btn-confirm-reject {
+  color: #fff;
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.btn-confirm-accept { background: var(--ebank-success); border-color: var(--ebank-success); }
+.btn-confirm-accept:hover { background: #047857; color: #fff; }
+.btn-confirm-reject { background: var(--ebank-danger); border-color: var(--ebank-danger); }
+.btn-confirm-reject:hover { background: #b91c1c; color: #fff; }
+
 /* Tables */
 .ebank-table {
   margin-bottom: 0;

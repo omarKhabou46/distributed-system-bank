@@ -1,0 +1,732 @@
+<div class="page-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Advisor Dashboard</h1>
+      <p class="page-subtitle">
+        Consolidated credit request indicators across Angular Web and Telegram MCP channels
+      </p>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+      <span class="period-indicator-pill">
+        <i class="bi bi-calendar3"></i>
+        <span>{{ activePeriodLabel() }}</span>
+      </span>
+
+      <button
+        type="button"
+        class="btn btn-ebank-subtle"
+        (click)="loadDashboardData()"
+        [disabled]="isLoading()"
+      >
+        <i class="bi bi-arrow-clockwise" [class.icon-spin]="isLoading()"></i>
+        <span>Refresh</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Submission Period Filter -->
+  <section class="ebank-card period-filter-card mb-4" aria-label="Submission period filter">
+    <div class="period-filter-body">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+          <div class="filter-section-label">Submission Period</div>
+          <div class="filter-pills mt-1" role="group" aria-label="Quick submission period presets">
+            <button
+              type="button"
+              class="filter-pill-btn"
+              [class.active]="activePreset() === 'ALL'"
+              (click)="applyPreset('ALL')"
+            >
+              All time
+            </button>
+            <button
+              type="button"
+              class="filter-pill-btn"
+              [class.active]="activePreset() === 'TODAY'"
+              (click)="applyPreset('TODAY')"
+            >
+              Today
+            </button>
+            <button
+              type="button"
+              class="filter-pill-btn"
+              [class.active]="activePreset() === 'LAST_7_DAYS'"
+              (click)="applyPreset('LAST_7_DAYS')"
+            >
+              Last 7 days
+            </button>
+            <button
+              type="button"
+              class="filter-pill-btn"
+              [class.active]="activePreset() === 'LAST_30_DAYS'"
+              (click)="applyPreset('LAST_30_DAYS')"
+            >
+              Last 30 days
+            </button>
+          </div>
+        </div>
+
+        <div class="date-range-controls">
+          <div class="date-input-field">
+            <label for="dashboardFromDate" class="filter-section-label">From</label>
+            <input
+              id="dashboardFromDate"
+              type="date"
+              class="form-control ebank-date-input tabular-nums"
+              [value]="fromDate()"
+              (input)="onFromDateChange($event)"
+            />
+          </div>
+
+          <div class="date-input-field">
+            <label for="dashboardToDate" class="filter-section-label">To</label>
+            <input
+              id="dashboardToDate"
+              type="date"
+              class="form-control ebank-date-input tabular-nums"
+              [value]="toDate()"
+              (input)="onToDateChange($event)"
+            />
+          </div>
+
+          <div class="date-action-buttons">
+            <button
+              type="button"
+              class="btn btn-ebank-primary"
+              (click)="applyCustomPeriod()"
+              [disabled]="isLoading()"
+            >
+              <i class="bi bi-funnel-fill"></i>
+              <span>Apply</span>
+            </button>
+
+            @if (hasDateFilter()) {
+              <button
+                type="button"
+                class="btn btn-ebank-subtle"
+                (click)="resetPeriodFilter()"
+                [disabled]="isLoading()"
+              >
+                <i class="bi bi-x-lg"></i>
+                <span>Reset</span>
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+
+      @if (dateValidationError()) {
+        <div class="date-validation-error mt-3" role="alert">
+          <i class="bi bi-exclamation-circle-fill"></i>
+          <span>{{ dateValidationError() }}</span>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- Feedback Banners -->
+  @if (successMessage()) {
+    <div class="ebank-alert-success mb-4" role="status">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-check-circle-fill fs-5"></i>
+        <span>{{ successMessage() }}</span>
+      </div>
+      <button
+        type="button"
+        class="btn-close-banner"
+        (click)="dismissSuccess()"
+        aria-label="Dismiss notification"
+      >
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="ebank-alert-danger mb-4" role="alert">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+        <span>{{ errorMessage() }}</span>
+      </div>
+      <button
+        type="button"
+        class="btn btn-sm btn-outline-danger rounded-3"
+        (click)="loadDashboardData()"
+      >
+        Retry
+      </button>
+    </div>
+  }
+
+  <!-- Core KPI Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="stat-card" data-testid="kpi-pending">
+        <div>
+          <div class="stat-label">Pending</div>
+          <div class="stat-value">{{ dashboard().pendingCount }}</div>
+          <div class="stat-meta">{{ pendingShare() }}% of {{ dashboard().totalRequests }} total</div>
+        </div>
+        <div class="stat-icon stat-icon-warning">
+          <i class="bi bi-hourglass-split"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="stat-card" data-testid="kpi-accepted">
+        <div>
+          <div class="stat-label">Accepted</div>
+          <div class="stat-value">{{ dashboard().acceptedCount }}</div>
+          <div class="stat-meta">{{ acceptedShare() }}% of total requests</div>
+        </div>
+        <div class="stat-icon stat-icon-success">
+          <i class="bi bi-check2-circle"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="stat-card" data-testid="kpi-rejected">
+        <div>
+          <div class="stat-label">Rejected</div>
+          <div class="stat-value">{{ dashboard().rejectedCount }}</div>
+          <div class="stat-meta">{{ rejectedShare() }}% of total requests</div>
+        </div>
+        <div class="stat-icon stat-icon-danger">
+          <i class="bi bi-x-circle"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="stat-card" data-testid="kpi-avg-delay">
+        <div>
+          <div class="stat-label">Avg. Decision Delay</div>
+          <div class="stat-value">{{ formattedAverageDelay() }}</div>
+          <div class="stat-meta">
+            @if (dashboard().processedCount > 0) {
+              Across {{ dashboard().processedCount }} processed
+              {{ dashboard().processedCount === 1 ? 'request' : 'requests' }}
+            } @else {
+              No processed requests in period
+            }
+          </div>
+        </div>
+        <div class="stat-icon stat-icon-info">
+          <i class="bi bi-stopwatch"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Distribution & Unified Channels Insights -->
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-lg-7">
+      <div class="ebank-card insight-card h-100">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <h2 class="h6 fw-bold mb-0">Decision Breakdown</h2>
+            <p class="text-muted small mb-0">
+              Total requested volume:
+              <strong class="text-dark tabular-nums">
+                {{ dashboard().totalRequestedAmount | number: '1.2-2' }} MAD
+              </strong>
+            </p>
+          </div>
+          <span class="badge-soft-primary tabular-nums">
+            Approval rate: {{ approvalRate() }}%
+          </span>
+        </div>
+
+        <div class="distribution-track mb-3" role="img" aria-label="Status distribution bar">
+          @if (dashboard().totalRequests > 0) {
+            <div
+              class="dist-segment dist-pending"
+              [style.width.%]="pendingShare()"
+              [title]="'Pending: ' + dashboard().pendingCount"
+            ></div>
+            <div
+              class="dist-segment dist-accepted"
+              [style.width.%]="acceptedShare()"
+              [title]="'Accepted: ' + dashboard().acceptedCount"
+            ></div>
+            <div
+              class="dist-segment dist-rejected"
+              [style.width.%]="rejectedShare()"
+              [title]="'Rejected: ' + dashboard().rejectedCount"
+            ></div>
+          }
+        </div>
+
+        <div class="distribution-legend">
+          <div class="legend-item">
+            <span class="legend-dot dot-pending"></span>
+            <span>Pending</span>
+            <strong class="tabular-nums">{{ dashboard().pendingCount }} ({{ pendingShare() }}%)</strong>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot dot-accepted"></span>
+            <span>Accepted</span>
+            <strong class="tabular-nums">{{ dashboard().acceptedCount }} ({{ acceptedShare() }}%)</strong>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot dot-rejected"></span>
+            <span>Rejected</span>
+            <strong class="tabular-nums">{{ dashboard().rejectedCount }} ({{ rejectedShare() }}%)</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+      <div class="ebank-card insight-card h-100" data-testid="channel-consolidation">
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+          <div>
+            <h2 class="h6 fw-bold mb-0">Unified Submission Channels</h2>
+            <p class="text-muted small mb-0">
+              Angular and Telegram requests feed the same indicators
+            </p>
+          </div>
+          <span class="id-pill">{{ dashboard().totalRequests }} total</span>
+        </div>
+
+        <div class="channel-metric mb-3">
+          <div class="d-flex justify-content-between align-items-center small mb-1">
+            <span class="fw-semibold d-inline-flex align-items-center gap-2">
+              <i class="bi bi-globe2 text-primary"></i>
+              <span>Angular Web</span>
+            </span>
+            <span class="tabular-nums fw-semibold">
+              {{ dashboard().angularCount }} ({{ angularShare() }}%)
+            </span>
+          </div>
+          <div class="channel-bar-track">
+            <div class="channel-bar-fill fill-angular" [style.width.%]="angularShare()"></div>
+          </div>
+        </div>
+
+        <div class="channel-metric">
+          <div class="d-flex justify-content-between align-items-center small mb-1">
+            <span class="fw-semibold d-inline-flex align-items-center gap-2">
+              <i class="bi bi-telegram text-info"></i>
+              <span>Telegram (MCP)</span>
+            </span>
+            <span class="tabular-nums fw-semibold">
+              {{ dashboard().telegramCount }} ({{ telegramShare() }}%)
+            </span>
+          </div>
+          <div class="channel-bar-track">
+            <div class="channel-bar-fill fill-telegram" [style.width.%]="telegramShare()"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Requests Table for Period -->
+  <div class="ebank-card">
+    <div class="ebank-card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <h2 class="h6 fw-bold mb-0">Credit Requests in Period</h2>
+        <span class="id-pill">{{ filteredCredits().length }}</span>
+
+        <div class="filter-pills ms-sm-2" role="group" aria-label="Filter by credit status">
+          <button
+            type="button"
+            class="filter-pill-btn"
+            [class.active]="selectedStatus() === 'ALL'"
+            (click)="setStatusFilter('ALL')"
+          >
+            All
+          </button>
+          <button
+            type="button"
+            class="filter-pill-btn"
+            [class.active]="selectedStatus() === CreditStatus.PENDING"
+            (click)="setStatusFilter(CreditStatus.PENDING)"
+          >
+            Pending
+          </button>
+          <button
+            type="button"
+            class="filter-pill-btn"
+            [class.active]="selectedStatus() === CreditStatus.ACCEPTED"
+            (click)="setStatusFilter(CreditStatus.ACCEPTED)"
+          >
+            Accepted
+          </button>
+          <button
+            type="button"
+            class="filter-pill-btn"
+            [class.active]="selectedStatus() === CreditStatus.REJECTED"
+            (click)="setStatusFilter(CreditStatus.REJECTED)"
+          >
+            Rejected
+          </button>
+        </div>
+
+        <div class="filter-pills" role="group" aria-label="Filter by submission channel">
+          <button
+            type="button"
+            class="filter-pill-btn"
+            [class.active]="selectedChannel() === 'ALL'"
+            (click)="setChannelFilter('ALL')"
+          >
+            All Channels
+          </button>
+          <button
+            type="button"
+            class="filter-pill-btn"
+            [class.active]="selectedChannel() === CreditChannel.ANGULAR"
+            (click)="setChannelFilter(CreditChannel.ANGULAR)"
+          >
+            Angular
+          </button>
+          <button
+            type="button"
+            class="filter-pill-btn"
+            [class.active]="selectedChannel() === CreditChannel.TELEGRAM"
+            (click)="setChannelFilter(CreditChannel.TELEGRAM)"
+          >
+            Telegram
+          </button>
+        </div>
+      </div>
+
+      <div class="search-input-group">
+        <i class="bi bi-search search-icon"></i>
+        <input
+          type="text"
+          class="form-control"
+          placeholder="Search reference, client, reason..."
+          [value]="searchTerm()"
+          (input)="onSearch($event)"
+          aria-label="Search credit requests"
+        />
+        @if (searchTerm()) {
+          <button
+            type="button"
+            class="search-clear"
+            (click)="searchTerm.set('')"
+            aria-label="Clear search"
+          >
+            <i class="bi bi-x-lg"></i>
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (isLoading()) {
+      <div class="state-panel">
+        <div class="spinner-border text-primary mb-3" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="text-muted mb-0">Loading advisor dashboard metrics...</p>
+      </div>
+    } @else if (credits().length === 0) {
+      <div class="state-panel">
+        <div class="state-icon">
+          <i class="bi bi-speedometer2"></i>
+        </div>
+        <h3 class="h6 fw-semibold mb-1">No credit requests found for this period</h3>
+        <p class="text-muted small mb-3">
+          @if (hasDateFilter()) {
+            Try widening or resetting the submission period filter.
+          } @else {
+            Submitted credit requests from Angular and Telegram will appear here automatically.
+          }
+        </p>
+        @if (hasDateFilter()) {
+          <button type="button" class="btn btn-ebank-subtle" (click)="resetPeriodFilter()">
+            Reset period
+          </button>
+        }
+      </div>
+    } @else if (filteredCredits().length === 0) {
+      <div class="state-panel">
+        <div class="state-icon">
+          <i class="bi bi-funnel"></i>
+        </div>
+        <h3 class="h6 fw-semibold mb-1">No matching credit requests</h3>
+        <p class="text-muted small mb-3">
+          Adjust your status, channel, or search filters to view requests in this period.
+        </p>
+        <button type="button" class="btn btn-ebank-subtle" (click)="clearTableFilters()">
+          Reset table filters
+        </button>
+      </div>
+    } @else {
+      <div class="table-responsive">
+        <table class="table ebank-table align-middle">
+          <thead>
+            <tr>
+              <th>Reference</th>
+              <th>Client</th>
+              <th>Channel</th>
+              <th class="text-end">Amount</th>
+              <th>Duration</th>
+              <th>Submitted</th>
+              <th>Decision &amp; Delay</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (credit of filteredCredits(); track credit.id) {
+              <tr>
+                <td>
+                  <div class="d-flex flex-column gap-1">
+                    <span class="fw-semibold tabular-nums">{{ credit.reference }}</span>
+                    <span class="text-muted small tabular-nums">#{{ credit.id }}</span>
+                  </div>
+                </td>
+
+                <td>
+                  <div class="small fw-medium">{{ credit.customerEmail || '—' }}</div>
+                  @if (credit.reasonOfCustomer || credit.reason) {
+                    <div
+                      class="reason-snippet"
+                      [title]="credit.reasonOfCustomer || credit.reason || ''"
+                    >
+                      {{ credit.reasonOfCustomer || credit.reason }}
+                    </div>
+                  }
+                </td>
+
+                <td>
+                  <span
+                    class="channel-pill"
+                    [class.channel-telegram]="isTelegramChannel(credit.channel)"
+                    [class.channel-angular]="!isTelegramChannel(credit.channel)"
+                  >
+                    <i
+                      class="bi"
+                      [class.bi-telegram]="isTelegramChannel(credit.channel)"
+                      [class.bi-globe2]="!isTelegramChannel(credit.channel)"
+                    ></i>
+                    <span>{{ formatChannel(credit.channel) }}</span>
+                  </span>
+                </td>
+
+                <td class="text-end">
+                  <span class="fw-bold tabular-nums">
+                    {{ credit.amount | number: '1.2-2' }}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="text-muted small tabular-nums text-nowrap">
+                    {{ credit.duration }} {{ credit.duration === 1 ? 'month' : 'months' }}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="small text-muted tabular-nums text-nowrap">
+                    @if (credit.createdAt) {
+                      {{ credit.createdAt | date: 'yyyy-MM-dd HH:mm' }}
+                    } @else {
+                      —
+                    }
+                  </span>
+                </td>
+
+                <td>
+                  @if (!isPending(credit.status)) {
+                    <div class="small fw-semibold tabular-nums">
+                      <i class="bi bi-stopwatch text-muted me-1"></i>
+                      {{ formatRequestDelay(credit) }}
+                    </div>
+                    @if (credit.reasonOfBank) {
+                      <div class="reason-snippet" [title]="credit.reasonOfBank">
+                        {{ credit.reasonOfBank }}
+                      </div>
+                    }
+                  } @else {
+                    <span class="text-muted small">Awaiting decision</span>
+                  }
+                </td>
+
+                <td>
+                  @if (isAccepted(credit.status)) {
+                    <span class="badge-soft-success">
+                      <i class="bi bi-check-circle-fill me-1"></i>
+                      {{ formatStatus(credit.status) }}
+                    </span>
+                  } @else if (isRejected(credit.status)) {
+                    <span class="badge-soft-danger">
+                      <i class="bi bi-x-circle-fill me-1"></i>
+                      {{ formatStatus(credit.status) }}
+                    </span>
+                  } @else {
+                    <span class="badge-soft-warning">
+                      <i class="bi bi-hourglass-split me-1"></i>
+                      {{ formatStatus(credit.status) }}
+                    </span>
+                  }
+                </td>
+
+                <td class="text-end">
+                  <div class="action-group">
+                    <button
+                      type="button"
+                      class="btn-action btn-action-accept"
+                      (click)="openDecisionModal(credit, 'accept')"
+                      [disabled]="!isPending(credit.status)"
+                      title="Accept credit request"
+                    >
+                      <i class="bi bi-check-lg"></i>
+                      <span>Accept</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      class="btn-action btn-action-reject"
+                      (click)="openDecisionModal(credit, 'reject')"
+                      [disabled]="!isPending(credit.status)"
+                      title="Reject credit request"
+                    >
+                      <i class="bi bi-x-lg"></i>
+                      <span>Reject</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Accept / Reject Decision Modal -->
+@if (decisionCredit(); as credit) {
+  <div
+    class="dashboard-modal-backdrop"
+    (click)="closeDecisionModal()"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="dashboardDecisionTitle"
+  >
+    <div class="dashboard-modal-card" (click)="$event.stopPropagation()">
+      <div class="dashboard-modal-header">
+        <div class="d-flex align-items-center gap-2">
+          <div
+            class="modal-title-icon"
+            [class.modal-icon-accept]="decisionAction() === 'accept'"
+            [class.modal-icon-reject]="decisionAction() === 'reject'"
+          >
+            @if (decisionAction() === 'accept') {
+              <i class="bi bi-check2-circle"></i>
+            } @else {
+              <i class="bi bi-x-circle"></i>
+            }
+          </div>
+          <div>
+            <h2 id="dashboardDecisionTitle" class="h6 fw-bold mb-0">
+              {{ decisionAction() === 'accept' ? 'Accept Credit Request' : 'Reject Credit Request' }}
+            </h2>
+            <p class="text-muted small mb-0">
+              {{ credit.reference }} · {{ credit.customerEmail }} · {{ formatChannel(credit.channel) }}
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="btn-close-banner"
+          (click)="closeDecisionModal()"
+          [disabled]="isSubmittingDecision()"
+          aria-label="Close modal"
+        >
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <form [formGroup]="decisionForm" (ngSubmit)="confirmDecision()" class="dashboard-modal-body">
+        <div class="decision-summary mb-3">
+          <div>
+            <span class="decision-summary-label">Amount</span>
+            <span class="decision-summary-value tabular-nums">
+              {{ credit.amount | number: '1.2-2' }}
+            </span>
+          </div>
+          <div>
+            <span class="decision-summary-label">Duration</span>
+            <span class="decision-summary-value tabular-nums">
+              {{ credit.duration }} {{ credit.duration === 1 ? 'month' : 'months' }}
+            </span>
+          </div>
+          <div>
+            <span class="decision-summary-label">Channel</span>
+            <span class="decision-summary-value">{{ formatChannel(credit.channel) }}</span>
+          </div>
+        </div>
+
+        @if (decisionErrorMessage()) {
+          <div class="ebank-alert-danger mb-3" role="alert">
+            <div class="d-flex align-items-center gap-2 small">
+              <i class="bi bi-exclamation-triangle-fill"></i>
+              <span>{{ decisionErrorMessage() }}</span>
+            </div>
+          </div>
+        }
+
+        <div class="mb-4">
+          <label for="dashboardDecisionReason" class="form-label fw-semibold small">
+            Decision Reason
+          </label>
+          <textarea
+            id="dashboardDecisionReason"
+            rows="3"
+            class="form-control ebank-input"
+            formControlName="reason"
+            [placeholder]="
+              decisionAction() === 'accept'
+                ? 'Provide the reason for accepting this credit request...'
+                : 'Provide the reason for rejecting this credit request...'
+            "
+            [class.is-invalid]="isDecisionReasonInvalid()"
+          ></textarea>
+          @if (isDecisionReasonInvalid()) {
+            <div class="invalid-feedback">Please enter a reason (at least 3 characters).</div>
+          }
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+          <button
+            type="button"
+            class="btn btn-ebank-subtle"
+            (click)="closeDecisionModal()"
+            [disabled]="isSubmittingDecision()"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="btn"
+            [class.btn-confirm-accept]="decisionAction() === 'accept'"
+            [class.btn-confirm-reject]="decisionAction() === 'reject'"
+            [disabled]="isSubmittingDecision()"
+          >
+            @if (isSubmittingDecision()) {
+              <span class="spinner-border spinner-border-sm" role="status"></span>
+              <span>Confirming...</span>
+            } @else {
+              <i
+                class="bi"
+                [class.bi-check-lg]="decisionAction() === 'accept'"
+                [class.bi-x-lg]="decisionAction() === 'reject'"
+              ></i>
+              <span>Confirm Decision</span>
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

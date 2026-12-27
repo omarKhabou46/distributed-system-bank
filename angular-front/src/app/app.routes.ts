@@ -43,6 +43,11 @@ export const routes: Routes = [
         redirectTo: 'customers',
       },
       {
+        path: 'dashboard',
+        loadComponent: () =>
+          import('./advisor-dashboard/advisor-dashboard').then((m) => m.AdvisorDashboard),
+      },
+      {
         path: 'customers',
         component: Customers,
       },
@@ -86,6 +91,13 @@ export const routes: Routes = [
     ],
   },
   // Existing routes preserved and protected by AuthGuard & RoleGuard
+  {
+    path: 'dashboard',
+    loadComponent: () =>
+      import('./advisor-dashboard/advisor-dashboard').then((m) => m.AdvisorDashboard),
+    canActivate: [authGuard, roleGuard],
+    data: { roles: [USER_ROLES.ADMIN] },
+  },
   {
     path: 'customers',
     component: Customers,

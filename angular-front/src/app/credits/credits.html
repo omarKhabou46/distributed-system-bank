@@ -23,6 +23,13 @@
         <span>Refresh</span>
       </button>
 
+      @if (isAdmin()) {
+        <a class="btn btn-ebank-primary" routerLink="/admin/dashboard">
+          <i class="bi bi-speedometer2"></i>
+          <span>Advisor Dashboard</span>
+        </a>
+      }
+
       @if (isClient()) {
         <button type="button" class="btn btn-ebank-primary" (click)="openModal()">
           <i class="bi bi-plus-lg"></i>
@@ -49,18 +56,6 @@
     <div class="col-12 col-sm-6 col-xl-3">
       <div class="stat-card">
         <div>
-          <div class="stat-label">Requested Volume</div>
-          <div class="stat-value">{{ totalRequestedAmount() | number: '1.2-2' }}</div>
-        </div>
-        <div class="stat-icon stat-icon-info">
-          <i class="bi bi-graph-up-arrow"></i>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-12 col-sm-6 col-xl-3">
-      <div class="stat-card">
-        <div>
           <div class="stat-label">Pending Review</div>
           <div class="stat-value">{{ pendingCount() }}</div>
         </div>
@@ -78,6 +73,18 @@
         </div>
         <div class="stat-icon stat-icon-success">
           <i class="bi bi-check2-circle"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Rejected</div>
+          <div class="stat-value">{{ rejectedCount() }}</div>
+        </div>
+        <div class="stat-icon stat-icon-danger">
+          <i class="bi bi-x-circle"></i>
         </div>
       </div>
     </div>
@@ -236,8 +243,10 @@
               @if (isAdmin()) {
                 <th>Client</th>
               }
+              <th>Channel</th>
               <th class="text-end">Amount</th>
               <th>Duration</th>
+              <th>Submitted</th>
               <th>Reason</th>
               <th>Status</th>
               @if (isAdmin()) {
@@ -268,6 +277,21 @@
                   </td>
                 }
 
+                <td>
+                  <span
+                    class="channel-pill"
+                    [class.channel-telegram]="isTelegramChannel(credit.channel)"
+                    [class.channel-angular]="!isTelegramChannel(credit.channel)"
+                  >
+                    <i
+                      class="bi"
+                      [class.bi-telegram]="isTelegramChannel(credit.channel)"
+                      [class.bi-globe2]="!isTelegramChannel(credit.channel)"
+                    ></i>
+                    <span>{{ formatChannel(credit.channel) }}</span>
+                  </span>
+                </td>
+
                 <td class="text-end">
                   <span class="credit-amount tabular-nums">
                     {{ credit.amount | number: '1.2-2' }}
@@ -282,9 +306,24 @@
                 </td>
 
                 <td>
+                  <span class="credit-sub tabular-nums text-nowrap">
+                    @if (credit.createdAt) {
+                      {{ credit.createdAt | date: 'yyyy-MM-dd HH:mm' }}
+                    } @else {
+                      —
+                    }
+                  </span>
+                </td>
+
+                <td>
                   <div class="reason-cell" [title]="credit.reasonOfCustomer || credit.reason || ''">
                     {{ credit.reasonOfCustomer || credit.reason }}
                   </div>
+                  @if (credit.reasonOfBank) {
+                    <div class="credit-sub" [title]="credit.reasonOfBank">
+                      Decision: {{ credit.reasonOfBank }}
+                    </div>
+                  }
                 </td>
 
                 <td>
@@ -313,7 +352,7 @@
                         type="button"
                         class="btn-action btn-action-accept"
                         (click)="openDecisionModal(credit, 'accept')"
-                        [disabled]="isAccepted(credit.status)"
+                        [disabled]="!isPending(credit.status)"
                         title="Accept credit request"
                       >
                         <i class="bi bi-check-lg"></i>
@@ -324,7 +363,7 @@
                         type="button"
                         class="btn-action btn-action-reject"
                         (click)="openDecisionModal(credit, 'reject')"
-                        [disabled]="isRejected(credit.status)"
+                        [disabled]="!isPending(credit.status)"
                         title="Reject credit request"
                       >
                         <i class="bi bi-x-lg"></i>

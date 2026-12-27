@@ -59,6 +59,7 @@ describe('Navbar', () => {
     expect(el.textContent).toContain('Login');
     expect(el.textContent).not.toContain('Logout');
     expect(el.textContent).not.toContain('Customers');
+    expect(el.textContent).not.toContain('Dashboard');
     expect(el.textContent).not.toContain('My Accounts');
     expect(el.textContent).not.toContain('Telegram');
   });
@@ -78,6 +79,7 @@ describe('Navbar', () => {
     expect(el.textContent).toContain('Telegram');
     expect(el.textContent).not.toContain('AI Assistant');
     expect(el.textContent).not.toContain('Customers');
+    expect(el.textContent).not.toContain('Dashboard');
     expect(el.textContent).toContain('Sara Benali');
     expect(el.textContent).toContain('CLIENT');
     expect(el.textContent).toContain('Logout');
@@ -93,6 +95,7 @@ describe('Navbar', () => {
       })
     );
 
+    expect(el.textContent).toContain('Dashboard');
     expect(el.textContent).toContain('Customers');
     expect(el.textContent).toContain('Accounts');
     expect(el.textContent).toContain('Credits');
