@@ -12,7 +12,7 @@ export class CustomersService {
 
 
   getAllCustomers() : Observable<Customer[]> {
-    return this.http.get<Customer[]>(this.url+"/customers");
+    return this.http.get<Customer[]>(this.url+"/public/customers");
   }
 
 

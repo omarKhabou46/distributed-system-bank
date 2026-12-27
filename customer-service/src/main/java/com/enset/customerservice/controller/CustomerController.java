@@ -26,7 +26,7 @@ public class CustomerController {
         return ResponseEntity.ok(custemerService.createCustomer(customerRequestDTO));
     }
 
-    @GetMapping("/customers")
+    @GetMapping("/public/customers")
     public ResponseEntity<List<Customer>> findAllCustomer() {
         return ResponseEntity.ok(custemerService.findAllCustomer());
     }
