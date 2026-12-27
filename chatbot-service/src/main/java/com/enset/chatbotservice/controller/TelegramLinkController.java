@@ -22,13 +22,7 @@ public class TelegramLinkController {
 
     private final TelegramLinkService telegramLinkService;
 
-    @PostMapping("/link")
-    public ResponseEntity<TelegramLinkResponse> createTelegramLink(@AuthenticationPrincipal Jwt jwt) {
-        String customerSubject = jwt.getSubject();
-        String customerEmail = jwt.getClaimAsString("email");
-        TelegramLinkResponse response = telegramLinkService.generateLink(customerSubject, customerEmail);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
-    }
+
 
     @GetMapping("/link/status")
     public ResponseEntity<TelegramLinkStatusResponse> getTelegramLinkStatus(@AuthenticationPrincipal Jwt jwt) {
