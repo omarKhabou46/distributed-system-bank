@@ -2,19 +2,24 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { AccountsService } from '../services/account/accounts-service';
 import { AccountsResponseModel, AccountType } from '../models/accounts-model';
+import { AuthService } from '../core/auth/auth.service';
+import { TelegramLinkCard } from '../telegram/telegram-link-card/telegram-link-card';
 
 type AccountTypeFilter = 'ALL' | AccountType;
 
 @Component({
-  imports: [DatePipe, DecimalPipe],
+  imports: [DatePipe, DecimalPipe, TelegramLinkCard],
   selector: 'app-accounts',
   styleUrl: './accounts.css',
   templateUrl: './accounts.html',
 })
 export class Accounts implements OnInit {
   private readonly accountService = inject(AccountsService);
+  private readonly authService = inject(AuthService);
 
   readonly AccountType = AccountType;
+  readonly isClient = this.authService.isClient;
+  readonly isAdmin = this.authService.isAdmin;
 
   accounts = signal<AccountsResponseModel[]>([]);
   isLoading = signal<boolean>(true);

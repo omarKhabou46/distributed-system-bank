@@ -1,4 +1,3 @@
-
 package com.enset.gatwayservice.config;
 
 import org.springframework.context.annotation.Bean;
@@ -23,12 +22,14 @@ public class SecurityConfig {
 
     @Bean
     public SecurityWebFilterChain securityWebFilterChain(
-            ServerHttpSecurity http
+            ServerHttpSecurity http,
+            JwtAuthConverter jwtAuthConverter
     ) {
 
         return http
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .authorizeExchange(exchange -> exchange
+                        .pathMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                         .pathMatchers("/api/customer-service/public/**").permitAll()
                         .pathMatchers("/api/bank-account-service/public/**").permitAll()
@@ -36,12 +37,16 @@ public class SecurityConfig {
                         .pathMatchers("/eureka/**").permitAll()
                         .pathMatchers("/actuator/health").permitAll()
 
-                        .pathMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .pathMatchers("/api/chat-service/admin/**").hasRole("ADMIN")
+                        .pathMatchers("/api/chat-service/telegram/**").hasRole("CLIENT")
+
 
                         .anyExchange().authenticated()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2
-                        .jwt(jwt -> {})
+                        .jwt(jwt -> jwt
+                                .jwtAuthenticationConverter(jwtAuthConverter)
+                        )
                 )
                 .build();
     }

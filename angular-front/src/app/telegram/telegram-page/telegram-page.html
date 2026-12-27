@@ -1,0 +1,77 @@
+<div class="page-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Association Telegram</h1>
+      <p class="page-subtitle">
+        Connectez votre messagerie Telegram à votre espace client E-Bank
+        @if (displayName()) {
+          <span>— {{ displayName() }}</span>
+        }
+      </p>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="row g-4 align-items-start">
+    <div class="col-12 col-lg-8">
+      <app-telegram-link-card />
+    </div>
+
+    <div class="col-12 col-lg-4">
+      <div class="ebank-card guide-card mb-3">
+        <div class="ebank-card-header d-flex align-items-center gap-2">
+          <i class="bi bi-signpost-split text-primary" aria-hidden="true"></i>
+          <h2 class="h6 fw-bold mb-0">Comment ça marche ?</h2>
+        </div>
+        <div class="p-3">
+          <ol class="telegram-steps list-unstyled mb-0">
+            <li class="telegram-step">
+              <span class="step-index">1</span>
+              <div>
+                <div class="step-title">Générez un lien sécurisé</div>
+                <p class="step-desc mb-0">
+                  Cliquez sur <strong>Associer Telegram</strong> pour demander un lien temporaire
+                  au serveur E-Bank.
+                </p>
+              </div>
+            </li>
+            <li class="telegram-step">
+              <span class="step-index">2</span>
+              <div>
+                <div class="step-title">Démarrez le bot Telegram</div>
+                <p class="step-desc mb-0">
+                  Dans l'application Telegram qui s'ouvre, appuyez sur <strong>Démarrer</strong>
+                  pour envoyer la commande <code>/start</code> avec votre code temporaire.
+                </p>
+              </div>
+            </li>
+            <li class="telegram-step">
+              <span class="step-index">3</span>
+              <div>
+                <div class="step-title">Confirmez l'association</div>
+                <p class="step-desc mb-0">
+                  Revenez sur E-Bank et cliquez sur <strong>Vérifier le statut</strong> pour valider
+                  la liaison confirmée par le backend.
+                </p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="ebank-card security-card p-3">
+        <div class="d-flex align-items-start gap-2">
+          <i class="bi bi-shield-check text-success fs-5 flex-shrink-0" aria-hidden="true"></i>
+          <div>
+            <h3 class="h6 fw-semibold mb-1">Sécurité & confidentialité</h3>
+            <p class="small text-muted mb-0">
+              Le code temporaire est généré exclusivement par le serveur backend et expire
+              automatiquement. Aucun jeton d'authentification n'est stocké dans votre navigateur.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

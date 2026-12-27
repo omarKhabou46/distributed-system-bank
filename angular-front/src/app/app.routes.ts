@@ -4,6 +4,7 @@ import { BotUi } from './bot-ui/bot-ui';
 import { Credits } from './credits/credits';
 import { Customers } from './customers/customers';
 import { Login } from './login/login';
+import { TelegramPage } from './telegram/telegram-page/telegram-page';
 import { Unauthorized } from './unauthorized/unauthorized';
 import { USER_ROLES } from './core/auth/auth.models';
 import {
@@ -53,6 +54,10 @@ export const routes: Routes = [
         path: 'credits',
         component: Credits,
       },
+      {
+        path: 'botUi',
+        component: BotUi,
+      },
     ],
   },
   {
@@ -75,8 +80,8 @@ export const routes: Routes = [
         component: Credits,
       },
       {
-        path: 'botUi',
-        component: BotUi,
+        path: 'telegram',
+        component: TelegramPage,
       },
     ],
   },
@@ -103,7 +108,7 @@ export const routes: Routes = [
     path: 'botUi',
     component: BotUi,
     canActivate: [authGuard, roleGuard],
-    data: { roles: [USER_ROLES.CLIENT] },
+    data: { roles: [USER_ROLES.ADMIN] },
   },
   {
     path: '**',

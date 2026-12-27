@@ -58,6 +58,17 @@
                 <span>Credits</span>
               </a>
             </li>
+
+            <li class="nav-item">
+              <a
+                class="nav-link ebank-nav-link"
+                routerLink="/admin/botUi"
+                routerLinkActive="active"
+              >
+                <i class="bi bi-stars"></i>
+                <span>AI Assistant</span>
+              </a>
+            </li>
           }
 
           @if (isClient() && !isAdmin()) {
@@ -82,17 +93,15 @@
                 <span>My Credits</span>
               </a>
             </li>
-          }
 
-          @if (isClient()) {
             <li class="nav-item">
               <a
                 class="nav-link ebank-nav-link"
-                routerLink="/client/botUi"
+                routerLink="/client/telegram"
                 routerLinkActive="active"
               >
-                <i class="bi bi-stars"></i>
-                <span>AI Assistant</span>
+                <i class="bi bi-telegram"></i>
+                <span>Telegram</span>
               </a>
             </li>
           }

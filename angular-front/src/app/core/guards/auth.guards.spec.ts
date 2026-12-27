@@ -61,10 +61,20 @@ describe('Route Guards (authGuard & roleGuard)', () => {
     expect(clientRouter.serializeUrl(clientResult as UrlTree)).toBe('/unauthorized');
   });
 
+  it('blocks CLIENT from AI Assistant (/admin/botUi) and redirects to /unauthorized', () => {
+    const router = setupAuthMock({ authenticated: true, roles: [USER_ROLES.CLIENT] });
+    const route = { data: { roles: [USER_ROLES.ADMIN] }, parent: null } as unknown as ActivatedRouteSnapshot;
+    const state = { url: '/admin/botUi' } as RouterStateSnapshot;
+
+    const result = TestBed.runInInjectionContext(() => roleGuard(route, state));
+    expect(result instanceof UrlTree).toBe(true);
+    expect(router.serializeUrl(result as UrlTree)).toBe('/unauthorized');
+  });
+
   it('blocks ADMIN from CLIENT-only routes and redirects to /unauthorized', () => {
     const router = setupAuthMock({ authenticated: true, roles: [USER_ROLES.ADMIN] });
     const route = { data: { roles: [USER_ROLES.CLIENT] }, parent: null } as unknown as ActivatedRouteSnapshot;
-    const state = { url: '/client/botUi' } as RouterStateSnapshot;
+    const state = { url: '/client/accounts' } as RouterStateSnapshot;
 
     const result = TestBed.runInInjectionContext(() => roleGuard(route, state));
     expect(result instanceof UrlTree).toBe(true);

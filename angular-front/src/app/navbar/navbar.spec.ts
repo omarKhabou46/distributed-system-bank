@@ -60,6 +60,7 @@ describe('Navbar', () => {
     expect(el.textContent).not.toContain('Logout');
     expect(el.textContent).not.toContain('Customers');
     expect(el.textContent).not.toContain('My Accounts');
+    expect(el.textContent).not.toContain('Telegram');
   });
 
   it('shows only CLIENT navigation, username, and Logout for a CLIENT user', async () => {
@@ -74,14 +75,15 @@ describe('Navbar', () => {
 
     expect(el.textContent).toContain('My Accounts');
     expect(el.textContent).toContain('My Credits');
-    expect(el.textContent).toContain('AI Assistant');
+    expect(el.textContent).toContain('Telegram');
+    expect(el.textContent).not.toContain('AI Assistant');
     expect(el.textContent).not.toContain('Customers');
     expect(el.textContent).toContain('Sara Benali');
     expect(el.textContent).toContain('CLIENT');
     expect(el.textContent).toContain('Logout');
   });
 
-  it('shows only ADMIN navigation, username, and Logout for an ADMIN user', async () => {
+  it('shows only ADMIN navigation (including AI Assistant), username, and Logout for an ADMIN user', async () => {
     const { el } = await createNavbar(
       createAuthServiceMock({
         authenticated: true,
@@ -94,8 +96,9 @@ describe('Navbar', () => {
     expect(el.textContent).toContain('Customers');
     expect(el.textContent).toContain('Accounts');
     expect(el.textContent).toContain('Credits');
-    expect(el.textContent).not.toContain('AI Assistant');
+    expect(el.textContent).toContain('AI Assistant');
     expect(el.textContent).not.toContain('My Accounts');
+    expect(el.textContent).not.toContain('Telegram');
     expect(el.textContent).toContain('Omar Admin');
     expect(el.textContent).toContain('ADMIN');
     expect(el.textContent).toContain('Logout');
