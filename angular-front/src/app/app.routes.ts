@@ -53,6 +53,10 @@ export const routes: Routes = [
         path: 'credits',
         component: Credits,
       },
+      {
+        path: 'botUi',
+        component: BotUi,
+      },
     ],
   },
   {
@@ -73,10 +77,6 @@ export const routes: Routes = [
       {
         path: 'credits',
         component: Credits,
-      },
-      {
-        path: 'botUi',
-        component: BotUi,
       },
     ],
   },
@@ -103,7 +103,7 @@ export const routes: Routes = [
     path: 'botUi',
     component: BotUi,
     canActivate: [authGuard, roleGuard],
-    data: { roles: [USER_ROLES.CLIENT] },
+    data: { roles: [USER_ROLES.ADMIN] },
   },
   {
     path: '**',
