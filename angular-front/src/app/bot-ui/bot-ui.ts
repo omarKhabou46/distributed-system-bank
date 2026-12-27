@@ -3,7 +3,7 @@ import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MarkdownComponent } from 'ngx-markdown';
 import { Subscription } from 'rxjs';
-import { BotService } from '../services/bot/bot-service';
+import { BotService, ChatStreamError } from '../services/bot/bot-service';
 import { AuthService } from '../core/auth/auth.service';
 
 export interface ChatMessage {
@@ -79,7 +79,7 @@ export class BotUi implements OnDestroy {
     this.isLoading.set(true);
     this.activeSubscription?.unsubscribe();
 
-    const conversationId = this.authService.username() || 'omar';
+    const conversationId = this.authService.username() || 'admin';
     this.activeSubscription = this.botService.chat(question, conversationId).subscribe({
       next: (res) => {
         this.response.set(res);
@@ -113,7 +113,7 @@ export class BotUi implements OnDestroy {
     this.isLoading.set(true);
     this.activeSubscription?.unsubscribe();
 
-    const conversationId = this.authService.username() || 'omar';
+    const conversationId = this.authService.username() || 'admin';
     this.activeSubscription = this.botService.chatStream(question, conversationId).subscribe({
       next: (chunk) => {
         this.response.update((current) => current + chunk);
@@ -142,13 +142,31 @@ export class BotUi implements OnDestroy {
       error: (err) => {
         console.error('Streaming error:', err);
         this.updateMessage(assistantId, {
-          content: 'Sorry, an error occurred while streaming the response. Please try again.',
+          content: this.formatStreamError(err),
           isStreaming: false,
           isError: true,
         });
         this.isLoading.set(false);
       },
     });
+  }
+
+  private formatStreamError(err: unknown): string {
+    if (err instanceof ChatStreamError) {
+      if (err.status === 401) {
+        return 'Your session has expired. Please sign in again to use the AI Assistant.';
+      }
+      if (err.status === 403) {
+        return 'Access denied. Only ADMIN users are authorized to use the AI Assistant.';
+      }
+      if (err.status === 404) {
+        return 'AI Assistant endpoint was not found (HTTP 404). Please verify the API Gateway route configuration.';
+      }
+      if (err.status) {
+        return `AI Assistant streaming failed (HTTP ${err.status}). Please try again.`;
+      }
+    }
+    return 'Sorry, an error occurred while streaming the response. Please try again.';
   }
 
   private appendUserMessage(content: string): void {

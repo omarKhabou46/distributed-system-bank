@@ -4,6 +4,7 @@ import com.enset.chatbotservice.service.ChatBotService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
@@ -16,6 +17,7 @@ public class ChatBotController {
 
     private final ChatBotService chatBotService;
 
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/chat")
     public ResponseEntity<String> chat(
             @RequestParam String message,
@@ -31,6 +33,7 @@ public class ChatBotController {
         );
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping(value = "/chatStream",
             produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<String> chatStream(
