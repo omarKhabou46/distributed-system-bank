@@ -10,7 +10,7 @@ export class AccountsService {
   private path = "http://localhost:8058/api/bank-account-service"
 
   getAllAccounts(): Observable<AccountsResponseModel[]> {
-    return this.http.get<AccountsResponseModel[]>(this.path + "/accounts");
+    return this.http.get<AccountsResponseModel[]>(this.path + "/public/accounts");
   }
 
 }

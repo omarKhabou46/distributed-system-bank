@@ -13,7 +13,6 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/bank-account-service")
-@CrossOrigin(origins = "*")
 public class BankAccountController {
     private final BankAccountService bankAccountService;
 
@@ -22,7 +21,7 @@ public class BankAccountController {
         return ResponseEntity.ok(bankAccountService.createBankAccount(requestDTO));
     }
 
-    @GetMapping("/accounts")
+    @GetMapping("/public/accounts")
     public ResponseEntity<List<BankAccountDTOResponse>> getAllBankAccounts() {
         return ResponseEntity.ok(bankAccountService.getAllBankAccounts());
     }
