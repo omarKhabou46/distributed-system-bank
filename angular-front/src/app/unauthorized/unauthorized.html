@@ -1,0 +1,52 @@
+<div class="unauthorized-shell">
+  <div class="ebank-card unauthorized-card">
+    <div class="unauthorized-icon">
+      <i class="bi bi-shield-exclamation"></i>
+    </div>
+
+    <span class="badge-soft-danger mb-3 d-inline-flex align-items-center gap-1">
+      <i class="bi bi-lock-fill"></i>
+      <span>Error 403 · Forbidden</span>
+    </span>
+
+    <h1 class="unauthorized-title">Access Denied</h1>
+    <p class="unauthorized-copy">
+      You do not have the required permissions to access this section of E-Bank.
+    </p>
+
+    @if (authService.isAuthenticated()) {
+      <div class="user-role-summary mb-4">
+        <span class="text-muted small">Signed in as</span>
+        <span class="fw-semibold">{{ authService.displayName() }}</span>
+        @if (authService.primaryRole(); as role) {
+          <span
+            [class]="role === 'ADMIN' ? 'badge-soft-primary' : 'badge-soft-success'"
+          >
+            {{ role }}
+          </span>
+        }
+      </div>
+    }
+
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+      @if (authService.primaryRole()) {
+        <button type="button" class="btn btn-ebank-primary" (click)="goToAllowedSpace()">
+          <i class="bi bi-arrow-left"></i>
+          <span>Go to my Dashboard</span>
+        </button>
+      }
+
+      @if (authService.isAuthenticated()) {
+        <button type="button" class="btn btn-ebank-subtle" (click)="logout()">
+          <i class="bi bi-box-arrow-right"></i>
+          <span>Logout</span>
+        </button>
+      } @else {
+        <button type="button" class="btn btn-ebank-primary" (click)="goToAllowedSpace()">
+          <i class="bi bi-box-arrow-in-right"></i>
+          <span>Go to Login</span>
+        </button>
+      }
+    </div>
+  </div>
+</div>
