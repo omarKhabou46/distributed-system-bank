@@ -13,13 +13,11 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableMethodSecurity
 public class SecurityConfig {
 
-
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthConverter jwtAuthConverter) {
         return http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> {
-                    auth.requestMatchers("/api/bank-account-service/public/**").permitAll();
                     auth.requestMatchers(
                                     "/swagger-ui/**",
                                     "/swagger-ui.html",
@@ -28,9 +26,9 @@ public class SecurityConfig {
                                     "/swagger-resources/**",
                                     "/webjars/**"
                             ).permitAll();
+                    auth.requestMatchers("/api/credit-service/dashboard/**").hasRole("ADMIN");
                     auth.anyRequest().authenticated();
-                }
-                )
+                })
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt
                                 .jwtAuthenticationConverter(jwtAuthConverter)

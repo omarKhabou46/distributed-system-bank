@@ -39,6 +39,7 @@ public class SecurityConfig {
 
                         .pathMatchers("/api/chat-service/admin/**").hasRole("ADMIN")
                         .pathMatchers("/api/chat-service/telegram/**").hasRole("CLIENT")
+                        .pathMatchers("/api/credit-service/dashboard/**").hasRole("ADMIN")
 
 
                         .anyExchange().authenticated()

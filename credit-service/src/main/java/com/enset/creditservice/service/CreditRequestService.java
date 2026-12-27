@@ -1,15 +1,19 @@
 package com.enset.creditservice.service;
 
 import com.enset.creditservice.dao.CreditRequestRepository;
+import com.enset.creditservice.dto.CreditDashboardDTO;
 import com.enset.creditservice.entity.CreditRequest;
 import com.enset.creditservice.entity.enumiration.CreditRequestChannel;
 import com.enset.creditservice.entity.enumiration.CreditRequestStatus;
+import com.enset.creditservice.exception.CreditRequestNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -78,22 +82,100 @@ public class CreditRequestService {
             );
         }
 
-        return repository.findAllByCustomerEmail(customerEmail);
+        return repository.findAllByCustomerEmailOrderByCreatedAtDesc(customerEmail);
     }
 
     @Transactional(readOnly = true)
     public CreditRequest getByReference(String reference) {
         return repository.findByReference(reference)
-                .orElseThrow(() ->
-                        new RuntimeException(
-                                "Credit request not found: " + reference
-                        )
-                );
+                .orElseThrow(() -> new CreditRequestNotFoundException(reference));
     }
 
     @Transactional(readOnly = true)
     public List<CreditRequest> getAllRequests() {
-        return repository.findAll();
+        return getAllRequests(null, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<CreditRequest> getAllRequests(LocalDateTime from, LocalDateTime to) {
+        validatePeriodRange(from, to);
+
+        if (from != null && to != null) {
+            return repository.findAllByCreatedAtBetweenOrderByCreatedAtDesc(from, to);
+        }
+        if (from != null) {
+            return repository.findAllByCreatedAtGreaterThanEqualOrderByCreatedAtDesc(from);
+        }
+        if (to != null) {
+            return repository.findAllByCreatedAtLessThanEqualOrderByCreatedAtDesc(to);
+        }
+        return repository.findAllByOrderByCreatedAtDesc();
+    }
+
+    @Transactional(readOnly = true)
+    public CreditDashboardDTO getDashboard(LocalDateTime from, LocalDateTime to) {
+        List<CreditRequest> requests = getAllRequests(from, to);
+
+        long pendingCount = 0;
+        long acceptedCount = 0;
+        long rejectedCount = 0;
+        long angularCount = 0;
+        long telegramCount = 0;
+        BigDecimal totalRequestedAmount = BigDecimal.ZERO;
+
+        double totalDelaySeconds = 0.0;
+        long delaySampleCount = 0;
+
+        for (CreditRequest request : requests) {
+            CreditRequestStatus status = request.getStatus();
+            if (status == CreditRequestStatus.ACCEPTED) {
+                acceptedCount++;
+            } else if (status == CreditRequestStatus.REJECTED) {
+                rejectedCount++;
+            } else {
+                pendingCount++;
+            }
+
+            if (request.getChannel() == CreditRequestChannel.TELEGRAM) {
+                telegramCount++;
+            } else {
+                angularCount++;
+            }
+
+            if (request.getAmount() != null) {
+                totalRequestedAmount = totalRequestedAmount.add(request.getAmount());
+            }
+
+            boolean processed = status == CreditRequestStatus.ACCEPTED || status == CreditRequestStatus.REJECTED;
+            if (processed && request.getCreatedAt() != null && request.getDecidedAt() != null) {
+                long delayMillis = Math.max(0L, Duration.between(request.getCreatedAt(), request.getDecidedAt()).toMillis());
+                totalDelaySeconds += delayMillis / 1000.0;
+                delaySampleCount++;
+            }
+        }
+
+        long processedCount = acceptedCount + rejectedCount;
+        Double avgDelaySeconds = delaySampleCount > 0
+                ? roundTwoDecimals(totalDelaySeconds / delaySampleCount)
+                : null;
+        Double avgDelayMinutes = avgDelaySeconds != null
+                ? roundTwoDecimals(avgDelaySeconds / 60.0)
+                : null;
+
+        return new CreditDashboardDTO(
+                requests.size(),
+                pendingCount,
+                acceptedCount,
+                rejectedCount,
+                processedCount,
+                avgDelaySeconds,
+                avgDelayMinutes,
+                totalRequestedAmount,
+                angularCount,
+                telegramCount,
+                from,
+                to
+        );
     }
 
     @Transactional
@@ -127,6 +209,20 @@ public class CreditRequestService {
         request.setReasonOfBank(reason.trim());
         request.setDecidedAt(LocalDateTime.now(clock));
         return repository.save(request);
+    }
+
+    private void validatePeriodRange(LocalDateTime from, LocalDateTime to) {
+        if (from != null && to != null && from.isAfter(to)) {
+            throw new IllegalArgumentException(
+                    "Start date ('from') must be before or equal to end date ('to')"
+            );
+        }
+    }
+
+    private double roundTwoDecimals(double value) {
+        return BigDecimal.valueOf(value)
+                .setScale(2, RoundingMode.HALF_UP)
+                .doubleValue();
     }
 
     private String generateReference() {
