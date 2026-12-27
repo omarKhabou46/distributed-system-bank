@@ -236,4 +236,10 @@
       </div>
     }
   </div>
+
+  @if (isClient() && !isAdmin()) {
+    <section class="mt-4" aria-label="Association Telegram">
+      <app-telegram-link-card [compact]="true" />
+    </section>
+  }
 </div>

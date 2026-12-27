@@ -14,9 +14,11 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
 import reactor.util.context.ContextView;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 @Configuration
@@ -25,12 +27,40 @@ public class McpClientConfig {
     private static final Logger log = LoggerFactory.getLogger(McpClientConfig.class);
 
     public static final String ACCESS_TOKEN_KEY = "accessToken";
+    public static final String CUSTOMER_SUBJECT_KEY = "customerSubject";
+    public static final String CUSTOMER_EMAIL_KEY = "customerEmail";
+    public static final String AUTH_CHANNEL_KEY = "authChannel";
+
+    public static final String DELEGATED_USER_SUB_HEADER = "X-Delegated-User-Sub";
+    public static final String DELEGATED_USER_EMAIL_HEADER = "X-Delegated-User-Email";
+    public static final String AUTH_CHANNEL_HEADER = "X-Auth-Channel";
 
     public static McpTransportContext createTransportContext(String accessToken) {
         if (!StringUtils.hasText(accessToken)) {
             return McpTransportContext.EMPTY;
         }
         return McpTransportContext.create(Map.of(ACCESS_TOKEN_KEY, accessToken));
+    }
+
+    public static McpTransportContext createDelegatedTransportContext(
+            String accessToken,
+            String customerSubject,
+            String customerEmail,
+            String authChannel
+    ) {
+        Assert.hasText(accessToken, "Service access token must not be blank");
+        Assert.hasText(customerSubject, "Delegated customer subject must not be blank");
+
+        Map<String, Object> values = new LinkedHashMap<>();
+        values.put(ACCESS_TOKEN_KEY, accessToken);
+        values.put(CUSTOMER_SUBJECT_KEY, customerSubject);
+        if (StringUtils.hasText(customerEmail)) {
+            values.put(CUSTOMER_EMAIL_KEY, customerEmail);
+        }
+        if (StringUtils.hasText(authChannel)) {
+            values.put(AUTH_CHANNEL_KEY, authChannel);
+        }
+        return McpTransportContext.create(Map.copyOf(values));
     }
 
     @Bean
@@ -53,6 +83,10 @@ public class McpClientConfig {
             } else if (!"DELETE".equalsIgnoreCase(method)) {
                 log.warn("No accessToken found in McpTransportContext for MCP {} request to {}", method, endpoint);
             }
+
+            addHeaderIfPresent(requestBuilder, context, CUSTOMER_SUBJECT_KEY, DELEGATED_USER_SUB_HEADER);
+            addHeaderIfPresent(requestBuilder, context, CUSTOMER_EMAIL_KEY, DELEGATED_USER_EMAIL_HEADER);
+            addHeaderIfPresent(requestBuilder, context, AUTH_CHANNEL_KEY, AUTH_CHANNEL_HEADER);
         };
     }
 
@@ -72,6 +106,18 @@ public class McpClientConfig {
         }
 
         return McpTransportContext.EMPTY;
+    }
+
+    private void addHeaderIfPresent(
+            java.net.http.HttpRequest.Builder requestBuilder,
+            McpTransportContext context,
+            String contextKey,
+            String headerName
+    ) {
+        Object value = context.get(contextKey);
+        if (value instanceof String stringValue && StringUtils.hasText(stringValue)) {
+            requestBuilder.header(headerName, stringValue);
+        }
     }
 
     private String extractJwtToken(Authentication authentication) {

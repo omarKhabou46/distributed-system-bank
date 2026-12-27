@@ -37,7 +37,9 @@ public class SecurityConfig {
                         .pathMatchers("/eureka/**").permitAll()
                         .pathMatchers("/actuator/health").permitAll()
 
-                        .pathMatchers("/api/chat-service/**").hasRole("ADMIN")
+                        .pathMatchers("/api/chat-service/admin/**").hasRole("ADMIN")
+                        .pathMatchers("/api/chat-service/telegram/**").hasRole("CLIENT")
+
 
                         .anyExchange().authenticated()
                 )

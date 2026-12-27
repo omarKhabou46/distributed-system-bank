@@ -33,7 +33,8 @@ public class SecurityConfig {
                                 "/v3/api-docs/**",
                                 "/v3/api-docs"
                         ).permitAll()
-                        .requestMatchers("/api/chat-service/**").hasRole("ADMIN")
+                        .requestMatchers("/api/chat-service/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/chat-service/telegram/**").hasRole("CLIENT")
                         .anyRequest().authenticated()
                 )
                 .oauth2ResourceServer(oauth ->

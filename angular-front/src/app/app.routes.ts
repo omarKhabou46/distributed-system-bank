@@ -4,6 +4,7 @@ import { BotUi } from './bot-ui/bot-ui';
 import { Credits } from './credits/credits';
 import { Customers } from './customers/customers';
 import { Login } from './login/login';
+import { TelegramPage } from './telegram/telegram-page/telegram-page';
 import { Unauthorized } from './unauthorized/unauthorized';
 import { USER_ROLES } from './core/auth/auth.models';
 import {
@@ -77,6 +78,10 @@ export const routes: Routes = [
       {
         path: 'credits',
         component: Credits,
+      },
+      {
+        path: 'telegram',
+        component: TelegramPage,
       },
     ],
   },

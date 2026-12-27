@@ -26,6 +26,7 @@ spring:
               uri: lb://chatbot-service
               predicates:
                 - Path=/api/chat-service/**
+
   security:
     oauth2:
       resourceserver:

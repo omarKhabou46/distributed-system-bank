@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 
 @RestController
-@RequestMapping("/api/chat-service")
+@RequestMapping("/api/chat-service/admin")
 @RequiredArgsConstructor
 public class ChatBotController {
 

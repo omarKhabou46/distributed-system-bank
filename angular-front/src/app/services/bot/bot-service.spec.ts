@@ -69,7 +69,7 @@ describe('BotService', () => {
     });
 
     expect(fetchSpy).toHaveBeenCalledWith(
-      `${environment.apiGatewayUrl}/api/chat-service/chatStream?message=hi&conversationId=admin`,
+      `${environment.apiGatewayUrl}/api/chat-service/admin/chatStream?message=hi&conversationId=admin`,
       expect.objectContaining({
         method: 'GET',
         cache: 'no-store',
