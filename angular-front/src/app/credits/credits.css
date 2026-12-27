@@ -237,3 +237,23 @@
   background: #b91c1c;
   color: #ffffff;
 }
+
+.channel-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.channel-angular {
+  background: var(--ebank-primary-soft);
+  color: var(--ebank-primary);
+}
+
+.channel-telegram {
+  background: var(--ebank-info-soft);
+  color: var(--ebank-info);
+}
