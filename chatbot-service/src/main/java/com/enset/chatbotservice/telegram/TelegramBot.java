@@ -36,7 +36,17 @@ public class TelegramBot extends TelegramLongPollingBot {
     private final TelegramLinkService telegramLinkService;
     private BotSession botSession;
 
-
+    public TelegramBot(
+            @Value("${telegram.token:}") String token,
+            @Value("${telegram.username:}") String username,
+            ChatBotService chatBotService,
+            TelegramLinkService telegramLinkService
+    ) {
+        super(token);
+        this.username = username;
+        this.chatBotService = chatBotService;
+        this.telegramLinkService = telegramLinkService;
+    }
 
     @PostConstruct
     public void registerTelegramBot() {
