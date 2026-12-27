@@ -12,6 +12,11 @@ public record TelegramLinkProperties(
         if (codeTtlSeconds <= 0) {
             codeTtlSeconds = 300L;
         }
-
+        if (cleanupIntervalMs <= 0) {
+            cleanupIntervalMs = 300_000L;
+        }
+        if (expiredRetentionHours <= 0) {
+            expiredRetentionHours = 24L;
+        }
     }
 }
