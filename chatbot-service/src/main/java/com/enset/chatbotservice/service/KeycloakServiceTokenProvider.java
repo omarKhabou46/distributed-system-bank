@@ -60,19 +60,19 @@ public class KeycloakServiceTokenProvider implements ServiceTokenProvider {
         }
 
         refreshLock.lock();
-//        try {
-//            now = Instant.now(clock);
-//            current = this.cachedToken;
-//            if (current != null && current.isUsable(now, properties.refreshSkewSeconds())) {
-//                return current.accessToken();
-//            }
-//
-//            CachedToken refreshed = fetchNewToken();
-//            this.cachedToken = refreshed;
-//            return refreshed.accessToken();
-//        } finally {
-//            refreshLock.unlock();
-//        }
+        try {
+            now = Instant.now(clock);
+            current = this.cachedToken;
+            if (current != null && current.isUsable(now, properties.refreshSkewSeconds())) {
+                return current.accessToken();
+            }
+
+            CachedToken refreshed = fetchNewToken();
+            this.cachedToken = refreshed;
+            return refreshed.accessToken();
+        } finally {
+            refreshLock.unlock();
+        }
     }
 
     public void invalidateCachedToken() {
