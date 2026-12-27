@@ -15,7 +15,7 @@ import reactor.core.publisher.Flux;
 @RequiredArgsConstructor
 public class ChatBotController {
 
-
+    private final ChatBotService chatBotService;
 
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/chat")
