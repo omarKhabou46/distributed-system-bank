@@ -6,14 +6,23 @@ import {
   CreditRequestModel,
   CreditResponseModel,
 } from '../../models/credit-model';
+import { environment } from '../../../environments/environment';
 
 @Service()
 export class CreditsService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = 'http://localhost:8060/api/credit-service';
+  private readonly baseUrl = `${environment.apiGatewayUrl}/api/credit-service`;
 
   getAllCredits(): Observable<CreditResponseModel[]> {
     return this.http.get<CreditResponseModel[]>(`${this.baseUrl}`);
+  }
+
+  getMyCredits(): Observable<CreditResponseModel[]> {
+    return this.http.get<CreditResponseModel[]>(`${this.baseUrl}/my-requests`);
+  }
+
+  getCreditByReference(reference: string): Observable<CreditResponseModel> {
+    return this.http.get<CreditResponseModel>(`${this.baseUrl}/${encodeURIComponent(reference)}`);
   }
 
   createCredit(credit: CreditRequestModel): Observable<CreditResponseModel> {

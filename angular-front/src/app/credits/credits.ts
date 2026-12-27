@@ -3,6 +3,7 @@ import { DecimalPipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CreditsService } from '../services/credit/credits-service';
 import { CustomersService } from '../services/customers/customers';
+import { AuthService } from '../core/auth/auth.service';
 import {
   CreditDecisionRequestModel,
   CreditRequestModel,
@@ -23,9 +24,12 @@ type DecisionAction = 'accept' | 'reject';
 export class Credits implements OnInit {
   private readonly creditsService = inject(CreditsService);
   private readonly customersService = inject(CustomersService);
+  private readonly authService = inject(AuthService);
   private readonly fb = inject(FormBuilder);
 
   readonly CreditStatus = CreditStatus;
+  readonly isAdmin = this.authService.isAdmin;
+  readonly isClient = this.authService.isClient;
 
   credits = signal<CreditResponseModel[]>([]);
   isLoading = signal<boolean>(true);
@@ -47,7 +51,6 @@ export class Credits implements OnInit {
   decisionErrorMessage = signal<string | null>(null);
 
   creditForm = this.fb.group({
-    clientId: ['', [Validators.required]],
     amount: [null as number | null, [Validators.required, Validators.min(1)]],
     duration: [
       12 as number | null,
@@ -86,6 +89,8 @@ export class Credits implements OnInit {
       }
       return (
         String(credit.id).toLowerCase().includes(query) ||
+        (credit.reference ?? '').toLowerCase().includes(query) ||
+        (credit.customerEmail ?? '').toLowerCase().includes(query) ||
         (credit.reasonOfCustomer ?? credit.reason ?? '').toLowerCase().includes(query) ||
         String(credit.status ?? '').toLowerCase().includes(query)
       );
@@ -111,7 +116,11 @@ export class Credits implements OnInit {
     this.isLoading.set(true);
     this.errorMessage.set(null);
 
-    this.creditsService.getAllCredits().subscribe({
+    const request$ = this.isAdmin()
+      ? this.creditsService.getAllCredits()
+      : this.creditsService.getMyCredits();
+
+    request$.subscribe({
       next: (data) => {
         this.credits.set(data ?? []);
         this.isLoading.set(false);
@@ -295,7 +304,7 @@ export class Credits implements OnInit {
     return this.normalizeStatus(status) === CreditStatus.REJECTED;
   }
 
-  isFieldInvalid(fieldName: 'clientId' | 'amount' | 'duration' | 'reason'): boolean {
+  isFieldInvalid(fieldName: 'amount' | 'duration' | 'reason'): boolean {
     const control = this.creditForm.controls[fieldName];
     return control.invalid && (control.dirty || control.touched);
   }

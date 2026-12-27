@@ -1,0 +1,125 @@
+<div class="login-shell">
+  <div class="login-card ebank-card">
+    <div class="row g-0">
+      <!-- Left branding & security panel -->
+      <div class="col-12 col-lg-5 login-hero">
+        <div class="login-hero-content">
+          <div class="hero-brand">
+            <span class="hero-brand-badge">
+              <i class="bi bi-bank2"></i>
+            </span>
+            <div>
+              <div class="hero-brand-name">E-Bank</div>
+              <div class="hero-brand-sub">Digital Banking Platform</div>
+            </div>
+          </div>
+
+          <h1 class="hero-title">Secure access to your banking workspace</h1>
+          <p class="hero-copy">
+            Authenticate once with our centralized Keycloak identity provider to manage accounts,
+            credits, and customer operations safely.
+          </p>
+
+          <ul class="hero-features">
+            <li>
+              <span class="hero-feature-icon"><i class="bi bi-shield-lock"></i></span>
+              <div>
+                <div class="hero-feature-title">OAuth 2.0 &amp; OpenID Connect</div>
+                <div class="hero-feature-desc">Authorization Code Flow with PKCE (S256)</div>
+              </div>
+            </li>
+            <li>
+              <span class="hero-feature-icon"><i class="bi bi-person-badge"></i></span>
+              <div>
+                <div class="hero-feature-title">Role-Based Access Control</div>
+                <div class="hero-feature-desc">Dedicated spaces for CLIENT &amp; ADMIN roles</div>
+              </div>
+            </li>
+            <li>
+              <span class="hero-feature-icon"><i class="bi bi-key"></i></span>
+              <div>
+                <div class="hero-feature-title">Zero Password Storage</div>
+                <div class="hero-feature-desc">Credentials stay exclusively on Keycloak</div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Right SSO sign-in panel -->
+      <div class="col-12 col-lg-7 login-panel">
+        <div class="login-panel-inner">
+          <div class="mb-4">
+            <span class="badge-soft-primary mb-3 d-inline-flex align-items-center gap-1">
+              <i class="bi bi-lock-fill"></i>
+              <span>Single Sign-On</span>
+            </span>
+            <h2 class="login-heading">Welcome back</h2>
+            <p class="login-subheading">
+              Sign in through Keycloak to continue to your E-Bank account.
+            </p>
+          </div>
+
+          @if (sessionExpired()) {
+            <div class="login-notice-warning mb-4" role="status">
+              <i class="bi bi-clock-history"></i>
+              <span>Your session has expired. Please sign in again to continue.</span>
+            </div>
+          }
+
+          @if (returnUrl() && !sessionExpired()) {
+            <div class="login-notice-info mb-4" role="status">
+              <i class="bi bi-info-circle-fill"></i>
+              <span>Please sign in to access the requested page.</span>
+            </div>
+          }
+
+          @if (errorMessage()) {
+            <div class="ebank-alert-danger mb-4" role="alert">
+              <div class="d-flex align-items-center gap-2 small">
+                <i class="bi bi-exclamation-triangle-fill fs-6"></i>
+                <span>{{ errorMessage() }}</span>
+              </div>
+            </div>
+          }
+
+          <button
+            type="button"
+            class="btn btn-ebank-primary login-submit-btn w-100"
+            (click)="signInWithKeycloak()"
+            [disabled]="isRedirecting()"
+          >
+            @if (isRedirecting()) {
+              <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+              <span>Redirecting to Keycloak...</span>
+            } @else {
+              <i class="bi bi-box-arrow-in-right"></i>
+              <span>Sign in with Keycloak</span>
+            }
+          </button>
+
+          <div class="login-meta mt-4">
+            <div class="meta-row">
+              <span class="meta-label">Identity Provider</span>
+              <span class="meta-value">Keycloak SSO</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">Realm</span>
+              <span class="id-pill">{{ realm }}</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">Security Protocol</span>
+              <span class="meta-value">OIDC · PKCE S256</span>
+            </div>
+          </div>
+
+          <p class="login-footnote mb-0 mt-4">
+            <i class="bi bi-shield-check me-1"></i>
+            You will be redirected to the official E-Bank Keycloak login page and returned
+            automatically after authentication.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

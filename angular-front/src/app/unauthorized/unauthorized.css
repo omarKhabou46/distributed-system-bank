@@ -1,0 +1,50 @@
+.unauthorized-shell {
+  max-width: 540px;
+  margin: 3rem auto;
+  padding: 0 1.25rem;
+}
+
+.unauthorized-card {
+  padding: 2.5rem 2rem;
+  text-align: center;
+  box-shadow: var(--ebank-shadow-md);
+}
+
+.unauthorized-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 1.25rem;
+  border-radius: 18px;
+  background: var(--ebank-danger-soft);
+  color: var(--ebank-danger);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.85rem;
+}
+
+.unauthorized-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--ebank-ink);
+  letter-spacing: -0.02em;
+  margin-bottom: 0.5rem;
+}
+
+.unauthorized-copy {
+  font-size: 0.92rem;
+  color: var(--ebank-muted);
+  margin-bottom: 1.5rem;
+}
+
+.user-role-summary {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid var(--ebank-border);
+}
