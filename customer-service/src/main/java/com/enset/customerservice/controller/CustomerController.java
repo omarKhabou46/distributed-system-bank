@@ -7,6 +7,7 @@ import com.enset.customerservice.service.CustemerService;
 import lombok.RequiredArgsConstructor;
 import org.apache.coyote.Response;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -25,7 +26,7 @@ public class CustomerController {
         return ResponseEntity.ok(custemerService.createCustomer(customerRequestDTO));
     }
 
-    @GetMapping("/customers")
+    @GetMapping("/public/customers")
     public ResponseEntity<List<Customer>> findAllCustomer() {
         return ResponseEntity.ok(custemerService.findAllCustomer());
     }
@@ -33,6 +34,12 @@ public class CustomerController {
     @GetMapping("/customer/{id}")
     public ResponseEntity<Customer> findCustomerById(@PathVariable long id) {
         return ResponseEntity.ok(custemerService.findCustomerById(id));
+    }
+
+    @PreAuthorize("hasRole('CLIENT')")
+    @GetMapping("/profile")
+    public String getProfile() {
+        return "Bienvenue CLIENT";
     }
 
 }

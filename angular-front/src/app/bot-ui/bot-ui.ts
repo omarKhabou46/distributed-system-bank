@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MarkdownComponent } from 'ngx-markdown';
 import { Subscription } from 'rxjs';
 import { BotService } from '../services/bot/bot-service';
+import { AuthService } from '../core/auth/auth.service';
 
 export interface ChatMessage {
   id: number;
@@ -23,6 +24,7 @@ export interface ChatMessage {
 })
 export class BotUi implements OnDestroy {
   private readonly botService = inject(BotService);
+  private readonly authService = inject(AuthService);
   private readonly fb = inject(FormBuilder);
   private activeSubscription: Subscription | null = null;
   private nextMessageId = 1;
@@ -77,7 +79,8 @@ export class BotUi implements OnDestroy {
     this.isLoading.set(true);
     this.activeSubscription?.unsubscribe();
 
-    this.activeSubscription = this.botService.chat(question, 'omar').subscribe({
+    const conversationId = this.authService.username() || 'omar';
+    this.activeSubscription = this.botService.chat(question, conversationId).subscribe({
       next: (res) => {
         this.response.set(res);
         this.updateMessage(assistantId, { content: res, isStreaming: false });
@@ -110,7 +113,8 @@ export class BotUi implements OnDestroy {
     this.isLoading.set(true);
     this.activeSubscription?.unsubscribe();
 
-    this.activeSubscription = this.botService.chatStream(question, 'omar').subscribe({
+    const conversationId = this.authService.username() || 'omar';
+    this.activeSubscription = this.botService.chatStream(question, conversationId).subscribe({
       next: (chunk) => {
         this.response.update((current) => current + chunk);
         this.messages.update((list) =>

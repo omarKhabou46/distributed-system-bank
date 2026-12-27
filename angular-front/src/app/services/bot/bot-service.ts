@@ -1,6 +1,8 @@
 import { inject, NgZone, Service } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { AuthService } from '../../core/auth/auth.service';
 
 export interface ChatStreamEvent {
   type: 'sent' | 'response' | 'complete' | 'other';
@@ -10,7 +12,8 @@ export interface ChatStreamEvent {
 @Service()
 export class BotService {
   private http = inject(HttpClient);
-  private path = 'http://localhost:8058/CHATBOT-SERVICE/api/chat-service';
+  private authService = inject(AuthService);
+  private path = `${environment.apiGatewayUrl}/api/chat-service`;
   private zone = inject(NgZone);
 
   chat(message: string, conversationId: string): Observable<string> {
@@ -48,9 +51,17 @@ export class BotService {
 
       (async () => {
         try {
+          const token = await this.authService.getValidToken();
+          const headers: Record<string, string> = {
+            Accept: 'text/event-stream',
+          };
+          if (token) {
+            headers['Authorization'] = `Bearer ${token}`;
+          }
+
           const response = await fetch(url, {
             method: 'GET',
-            headers: { Accept: 'text/event-stream' },
+            headers,
             signal: controller.signal,
           });
 

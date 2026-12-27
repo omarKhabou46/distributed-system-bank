@@ -16,9 +16,9 @@ public class GatwayServiceApplication {
 	}
 
 
-	@Bean
-	DiscoveryClientRouteDefinitionLocator routes(ReactiveDiscoveryClient ds,
-												 DiscoveryLocatorProperties p) {
-		return new DiscoveryClientRouteDefinitionLocator(ds, p);
-	}
+//	@Bean
+//	DiscoveryClientRouteDefinitionLocator routes(ReactiveDiscoveryClient ds,
+//												 DiscoveryLocatorProperties p) {
+//		return new DiscoveryClientRouteDefinitionLocator(ds, p);
+//	}
 }

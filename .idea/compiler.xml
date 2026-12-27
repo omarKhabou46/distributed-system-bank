@@ -32,6 +32,15 @@
         </processorPath>
         <module name="customer-service" />
       </profile>
+      <profile name="Annotation profile for credit-service" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.48/lombok-1.18.48.jar" />
+        </processorPath>
+        <module name="credit-service" />
+      </profile>
     </annotationProcessing>
   </component>
   <component name="JavacSettings">
@@ -39,6 +48,7 @@
       <module name="bank-account-service" options="-parameters" />
       <module name="bank-service" options="-parameters" />
       <module name="chatbot-service" options="-parameters" />
+      <module name="credit-service" options="-parameters" />
       <module name="customer-service" options="-parameters" />
       <module name="discovery-service" options="-parameters" />
       <module name="gatway-service" options="-parameters" />

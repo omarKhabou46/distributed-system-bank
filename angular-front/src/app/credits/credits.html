@@ -1,0 +1,583 @@
+<div class="page-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Credits</h1>
+      <p class="page-subtitle">
+        {{
+          isAdmin()
+            ? 'Review credit requests and manage approval decisions'
+            : 'Submit and track your credit applications'
+        }}
+      </p>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+      <button
+        type="button"
+        class="btn btn-ebank-subtle"
+        (click)="loadCredits()"
+        [disabled]="isLoading()"
+      >
+        <i class="bi bi-arrow-clockwise" [class.icon-spin]="isLoading()"></i>
+        <span>Refresh</span>
+      </button>
+
+      @if (isClient()) {
+        <button type="button" class="btn btn-ebank-primary" (click)="openModal()">
+          <i class="bi bi-plus-lg"></i>
+          <span>New Credit</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Summary KPIs -->
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Total Credits</div>
+          <div class="stat-value">{{ credits().length }}</div>
+        </div>
+        <div class="stat-icon stat-icon-primary">
+          <i class="bi bi-cash-coin"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Requested Volume</div>
+          <div class="stat-value">{{ totalRequestedAmount() | number: '1.2-2' }}</div>
+        </div>
+        <div class="stat-icon stat-icon-info">
+          <i class="bi bi-graph-up-arrow"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Pending Review</div>
+          <div class="stat-value">{{ pendingCount() }}</div>
+        </div>
+        <div class="stat-icon stat-icon-warning">
+          <i class="bi bi-hourglass-split"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Accepted</div>
+          <div class="stat-value">{{ acceptedCount() }}</div>
+        </div>
+        <div class="stat-icon stat-icon-success">
+          <i class="bi bi-check2-circle"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback Banners -->
+  @if (successMessage()) {
+    <div class="ebank-alert-success mb-4" role="status">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-check-circle-fill fs-5"></i>
+        <span>{{ successMessage() }}</span>
+      </div>
+      <button
+        type="button"
+        class="btn-close-banner"
+        (click)="dismissSuccess()"
+        aria-label="Dismiss notification"
+      >
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="ebank-alert-danger mb-4" role="alert">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+        <span>{{ errorMessage() }}</span>
+      </div>
+      <button type="button" class="btn btn-sm btn-outline-danger rounded-3" (click)="loadCredits()">
+        Retry
+      </button>
+    </div>
+  }
+
+  <!-- Credits Table Card -->
+  <div class="ebank-card">
+    <div class="ebank-card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <div class="d-flex align-items-center gap-2">
+          <h2 class="h6 fw-bold mb-0">
+            {{ isAdmin() ? 'Credit Applications' : 'My Credit Requests' }}
+          </h2>
+          <span class="id-pill">{{ filteredCredits().length }}</span>
+        </div>
+
+        <div class="filter-pills" role="group" aria-label="Filter by credit status">
+          <button
+            type="button"
+            class="filter-pill-btn"
+            [class.active]="selectedStatus() === 'ALL'"
+            (click)="setStatusFilter('ALL')"
+          >
+            All
+          </button>
+          <button
+            type="button"
+            class="filter-pill-btn"
+            [class.active]="selectedStatus() === CreditStatus.PENDING"
+            (click)="setStatusFilter(CreditStatus.PENDING)"
+          >
+            Pending
+          </button>
+          <button
+            type="button"
+            class="filter-pill-btn"
+            [class.active]="selectedStatus() === CreditStatus.ACCEPTED"
+            (click)="setStatusFilter(CreditStatus.ACCEPTED)"
+          >
+            Accepted
+          </button>
+          <button
+            type="button"
+            class="filter-pill-btn"
+            [class.active]="selectedStatus() === CreditStatus.REJECTED"
+            (click)="setStatusFilter(CreditStatus.REJECTED)"
+          >
+            Rejected
+          </button>
+        </div>
+      </div>
+
+      <div class="search-input-group">
+        <i class="bi bi-search search-icon"></i>
+        <input
+          type="text"
+          class="form-control"
+          [placeholder]="
+            isAdmin()
+              ? 'Search client email, reference, reason, or ID...'
+              : 'Search reference, reason, or status...'
+          "
+          [value]="searchTerm()"
+          (input)="onSearch($event)"
+          aria-label="Search credits"
+        />
+        @if (searchTerm()) {
+          <button
+            type="button"
+            class="search-clear"
+            (click)="searchTerm.set('')"
+            aria-label="Clear search"
+          >
+            <i class="bi bi-x-lg"></i>
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (isLoading()) {
+      <div class="state-panel">
+        <div class="spinner-border text-primary mb-3" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="text-muted mb-0">Loading credit applications...</p>
+      </div>
+    } @else if (credits().length === 0) {
+      <div class="state-panel">
+        <div class="state-icon">
+          <i class="bi bi-cash-coin"></i>
+        </div>
+        <h3 class="h6 fw-semibold mb-1">No credit requests yet</h3>
+        <p class="text-muted small mb-3">
+          {{
+            isClient()
+              ? 'Create a new credit application to submit a request.'
+              : 'Submitted client credit requests will appear here for review.'
+          }}
+        </p>
+        @if (isClient()) {
+          <button type="button" class="btn btn-ebank-primary" (click)="openModal()">
+            <i class="bi bi-plus-lg"></i>
+            <span>New Credit</span>
+          </button>
+        }
+      </div>
+    } @else if (filteredCredits().length === 0) {
+      <div class="state-panel">
+        <div class="state-icon">
+          <i class="bi bi-funnel"></i>
+        </div>
+        <h3 class="h6 fw-semibold mb-1">No matching credit requests</h3>
+        <p class="text-muted small mb-3">
+          Try adjusting your search query or status filter.
+        </p>
+        <button type="button" class="btn btn-ebank-subtle" (click)="clearFilters()">
+          Reset filters
+        </button>
+      </div>
+    } @else {
+      <div class="table-responsive">
+        <table class="table ebank-table align-middle">
+          <thead>
+            <tr>
+              <th>ID</th>
+              @if (isAdmin()) {
+                <th>Client</th>
+              }
+              <th class="text-end">Amount</th>
+              <th>Duration</th>
+              <th>Reason</th>
+              <th>Status</th>
+              @if (isAdmin()) {
+                <th class="text-end">Actions</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (credit of filteredCredits(); track credit.id) {
+              <tr>
+                <td>
+                  <div class="d-flex flex-column gap-1">
+                    <span class="id-pill">#{{ credit.id }}</span>
+                    @if (credit.reference) {
+                      <span class="text-muted small tabular-nums">{{ credit.reference }}</span>
+                    }
+                  </div>
+                </td>
+
+                @if (isAdmin()) {
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="client-badge">
+                        <i class="bi bi-person"></i>
+                      </div>
+                      <span class="small fw-medium">{{ credit.customerEmail || '—' }}</span>
+                    </div>
+                  </td>
+                }
+
+                <td class="text-end">
+                  <span class="credit-amount tabular-nums">
+                    {{ credit.amount | number: '1.2-2' }}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="duration-pill tabular-nums">
+                    <i class="bi bi-clock"></i>
+                    {{ credit.duration }} {{ credit.duration === 1 ? 'month' : 'months' }}
+                  </span>
+                </td>
+
+                <td>
+                  <div class="reason-cell" [title]="credit.reasonOfCustomer || credit.reason || ''">
+                    {{ credit.reasonOfCustomer || credit.reason }}
+                  </div>
+                </td>
+
+                <td>
+                  @if (isAccepted(credit.status)) {
+                    <span class="badge-soft-success">
+                      <i class="bi bi-check-circle-fill me-1"></i>
+                      {{ formatStatus(credit.status) }}
+                    </span>
+                  } @else if (isRejected(credit.status)) {
+                    <span class="badge-soft-danger">
+                      <i class="bi bi-x-circle-fill me-1"></i>
+                      {{ formatStatus(credit.status) }}
+                    </span>
+                  } @else {
+                    <span class="badge-soft-warning">
+                      <i class="bi bi-hourglass-split me-1"></i>
+                      {{ formatStatus(credit.status) }}
+                    </span>
+                  }
+                </td>
+
+                @if (isAdmin()) {
+                  <td class="text-end">
+                    <div class="action-group">
+                      <button
+                        type="button"
+                        class="btn-action btn-action-accept"
+                        (click)="openDecisionModal(credit, 'accept')"
+                        [disabled]="isAccepted(credit.status)"
+                        title="Accept credit request"
+                      >
+                        <i class="bi bi-check-lg"></i>
+                        <span>Accept</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        class="btn-action btn-action-reject"
+                        (click)="openDecisionModal(credit, 'reject')"
+                        [disabled]="isRejected(credit.status)"
+                        title="Reject credit request"
+                      >
+                        <i class="bi bi-x-lg"></i>
+                        <span>Reject</span>
+                      </button>
+                    </div>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- New Credit Request Modal -->
+@if (isClient() && isModalOpen()) {
+  <div
+    class="credit-modal-backdrop"
+    (click)="closeModal()"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="newCreditModalTitle"
+  >
+    <div class="credit-modal-card" (click)="$event.stopPropagation()">
+      <div class="credit-modal-header">
+        <div class="d-flex align-items-center gap-2">
+          <div class="modal-title-icon">
+            <i class="bi bi-cash-coin"></i>
+          </div>
+          <div>
+            <h2 id="newCreditModalTitle" class="h6 fw-bold mb-0">New Credit Request</h2>
+            <p class="text-muted small mb-0">Submit a new credit application</p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="btn-close-banner"
+          (click)="closeModal()"
+          [disabled]="isSubmitting()"
+          aria-label="Close modal"
+        >
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <form [formGroup]="creditForm" (ngSubmit)="submitCredit()" class="credit-modal-body">
+        @if (formErrorMessage()) {
+          <div class="ebank-alert-danger mb-3" role="alert">
+            <div class="d-flex align-items-center gap-2 small">
+              <i class="bi bi-exclamation-triangle-fill"></i>
+              <span>{{ formErrorMessage() }}</span>
+            </div>
+          </div>
+        }
+
+        <div class="row g-3 mb-3">
+          <div class="col-12 col-sm-6">
+            <label for="creditAmount" class="form-label fw-semibold small">Amount</label>
+            <input
+              id="creditAmount"
+              type="number"
+              step="0.01"
+              min="1"
+              class="form-control ebank-input tabular-nums"
+              formControlName="amount"
+              placeholder="e.g. 25000.00"
+              [class.is-invalid]="isFieldInvalid('amount')"
+            />
+            @if (isFieldInvalid('amount')) {
+              <div class="invalid-feedback">Enter a valid amount greater than 0.</div>
+            }
+          </div>
+
+          <div class="col-12 col-sm-6">
+            <label for="creditDuration" class="form-label fw-semibold small">Duration (months)</label>
+            <input
+              id="creditDuration"
+              type="number"
+              step="1"
+              min="1"
+              class="form-control ebank-input tabular-nums"
+              formControlName="duration"
+              placeholder="e.g. 24"
+              [class.is-invalid]="isFieldInvalid('duration')"
+            />
+            @if (isFieldInvalid('duration')) {
+              <div class="invalid-feedback">Enter a valid whole number of months.</div>
+            }
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label for="creditReason" class="form-label fw-semibold small">Reason</label>
+          <textarea
+            id="creditReason"
+            rows="3"
+            class="form-control ebank-input"
+            formControlName="reason"
+            placeholder="Describe the purpose of this credit request..."
+            [class.is-invalid]="isFieldInvalid('reason')"
+          ></textarea>
+          @if (isFieldInvalid('reason')) {
+            <div class="invalid-feedback">Please provide a reason (at least 3 characters).</div>
+          }
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+          <button
+            type="button"
+            class="btn btn-ebank-subtle"
+            (click)="closeModal()"
+            [disabled]="isSubmitting()"
+          >
+            Cancel
+          </button>
+          <button type="submit" class="btn btn-ebank-primary" [disabled]="isSubmitting()">
+            @if (isSubmitting()) {
+              <span class="spinner-border spinner-border-sm" role="status"></span>
+              <span>Submitting...</span>
+            } @else {
+              <i class="bi bi-send-fill"></i>
+              <span>Submit Credit</span>
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- Accept / Reject Decision Modal -->
+@if (isAdmin() && decisionCredit(); as credit) {
+  <div
+    class="credit-modal-backdrop"
+    (click)="closeDecisionModal()"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="decisionModalTitle"
+  >
+    <div class="credit-modal-card" (click)="$event.stopPropagation()">
+      <div class="credit-modal-header">
+        <div class="d-flex align-items-center gap-2">
+          <div
+            class="modal-title-icon"
+            [class.modal-icon-accept]="decisionAction() === 'accept'"
+            [class.modal-icon-reject]="decisionAction() === 'reject'"
+          >
+            @if (decisionAction() === 'accept') {
+              <i class="bi bi-check2-circle"></i>
+            } @else {
+              <i class="bi bi-x-circle"></i>
+            }
+          </div>
+          <div>
+            <h2 id="decisionModalTitle" class="h6 fw-bold mb-0">
+              {{ decisionAction() === 'accept' ? 'Accept Credit Request' : 'Reject Credit Request' }}
+            </h2>
+            <p class="text-muted small mb-0">
+              Credit #{{ credit.id }} · Client {{ ('#' + credit.customerEmail) }}
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="btn-close-banner"
+          (click)="closeDecisionModal()"
+          [disabled]="isSubmittingDecision()"
+          aria-label="Close modal"
+        >
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <form [formGroup]="decisionForm" (ngSubmit)="confirmDecision()" class="credit-modal-body">
+        <div class="decision-summary mb-3">
+          <div>
+            <span class="decision-summary-label">Amount</span>
+            <span class="decision-summary-value tabular-nums">
+              {{ credit.amount | number: '1.2-2' }}
+            </span>
+          </div>
+          <div>
+            <span class="decision-summary-label">Duration</span>
+            <span class="decision-summary-value tabular-nums">
+              {{ credit.duration }} {{ credit.duration === 1 ? 'month' : 'months' }}
+            </span>
+          </div>
+        </div>
+
+        @if (decisionErrorMessage()) {
+          <div class="ebank-alert-danger mb-3" role="alert">
+            <div class="d-flex align-items-center gap-2 small">
+              <i class="bi bi-exclamation-triangle-fill"></i>
+              <span>{{ decisionErrorMessage() }}</span>
+            </div>
+          </div>
+        }
+
+        <div class="mb-4">
+          <label for="decisionReason" class="form-label fw-semibold small">Reason</label>
+          <textarea
+            id="decisionReason"
+            rows="3"
+            class="form-control ebank-input"
+            formControlName="reason"
+            [placeholder]="
+              decisionAction() === 'accept'
+                ? 'Provide the reason for accepting this credit...'
+                : 'Provide the reason for rejecting this credit...'
+            "
+            [class.is-invalid]="isDecisionReasonInvalid()"
+          ></textarea>
+          @if (isDecisionReasonInvalid()) {
+            <div class="invalid-feedback">Please enter a reason (at least 3 characters).</div>
+          }
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+          <button
+            type="button"
+            class="btn btn-ebank-subtle"
+            (click)="closeDecisionModal()"
+            [disabled]="isSubmittingDecision()"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="btn"
+            [class.btn-confirm-accept]="decisionAction() === 'accept'"
+            [class.btn-confirm-reject]="decisionAction() === 'reject'"
+            [disabled]="isSubmittingDecision()"
+          >
+            @if (isSubmittingDecision()) {
+              <span class="spinner-border spinner-border-sm" role="status"></span>
+              <span>Confirming...</span>
+            } @else {
+              <i
+                class="bi"
+                [class.bi-check-lg]="decisionAction() === 'accept'"
+                [class.bi-x-lg]="decisionAction() === 'reject'"
+              ></i>
+              <span>Confirm</span>
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
