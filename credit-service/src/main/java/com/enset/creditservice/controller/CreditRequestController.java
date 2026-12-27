@@ -72,6 +72,7 @@ public class CreditRequestController {
             @PathVariable String reference,
             @RequestBody CreditDecisionDTO dto
     ) {
+        System.out.println("reference con : " + reference + "   " + dto );
         CreditRequest request = creditRequestService.makeDecision(
                 reference,
                 dto.status(),

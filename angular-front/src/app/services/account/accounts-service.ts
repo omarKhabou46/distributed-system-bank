@@ -7,7 +7,7 @@ import {AccountsResponseModel} from '../../models/accounts-model';
 export class AccountsService {
 
   private http = inject(HttpClient);
-  private path = "http://localhost:8058/BANK-ACCOUNT-SERVICE/api/bank-account-service"
+  private path = "http://localhost:8058/api/bank-account-service"
 
   getAllAccounts(): Observable<AccountsResponseModel[]> {
     return this.http.get<AccountsResponseModel[]>(this.path + "/accounts");

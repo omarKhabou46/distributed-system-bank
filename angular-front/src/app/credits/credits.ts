@@ -1,19 +1,21 @@
 import { Component, computed, HostListener, inject, OnInit, signal } from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CreditsService } from '../services/credit/credits-service';
 import { CustomersService } from '../services/customers/customers';
 import {
+  CreditDecisionRequestModel,
   CreditRequestModel,
-  CreditRequestResponseModel,
+  CreditResponseModel,
   CreditStatus,
 } from '../models/credit-model';
-
+import { Customer } from '../models/customer-model';
 
 type CreditStatusFilter = 'ALL' | CreditStatus;
+type DecisionAction = 'accept' | 'reject';
 
 @Component({
-  imports: [ReactiveFormsModule, DecimalPipe, DatePipe],
+  imports: [ReactiveFormsModule, DecimalPipe],
   selector: 'app-credits',
   styleUrl: './credits.css',
   templateUrl: './credits.html',
@@ -25,7 +27,7 @@ export class Credits implements OnInit {
 
   readonly CreditStatus = CreditStatus;
 
-  credits = signal<CreditRequestResponseModel[]>([]);
+  credits = signal<CreditResponseModel[]>([]);
   isLoading = signal<boolean>(true);
   errorMessage = signal<string | null>(null);
   successMessage = signal<string | null>(null);
@@ -33,17 +35,28 @@ export class Credits implements OnInit {
   searchTerm = signal<string>('');
   selectedStatus = signal<CreditStatusFilter>('ALL');
 
-  processingId = signal<number | string | null>(null);
-  processingAction = signal<'accept' | 'reject' | null>(null);
-
+  // New credit modal state
   isModalOpen = signal<boolean>(false);
   isSubmitting = signal<boolean>(false);
   formErrorMessage = signal<string | null>(null);
 
+  // Accept / Reject decision modal state
+  decisionCredit = signal<CreditResponseModel | null>(null);
+  decisionAction = signal<DecisionAction | null>(null);
+  isSubmittingDecision = signal<boolean>(false);
+  decisionErrorMessage = signal<string | null>(null);
+
   creditForm = this.fb.group({
     clientId: ['', [Validators.required]],
     amount: [null as number | null, [Validators.required, Validators.min(1)]],
-    duration: [12 as number | null, [Validators.required, Validators.min(1), Validators.pattern(/^\d+$/)]],
+    duration: [
+      12 as number | null,
+      [Validators.required, Validators.min(1), Validators.pattern(/^\d+$/)],
+    ],
+    reason: ['', [Validators.required, Validators.minLength(3)]],
+  });
+
+  decisionForm = this.fb.group({
     reason: ['', [Validators.required, Validators.minLength(3)]],
   });
 
@@ -57,10 +70,6 @@ export class Credits implements OnInit {
 
   acceptedCount = computed(
     () => this.credits().filter((c) => this.normalizeStatus(c.status) === CreditStatus.ACCEPTED).length
-  );
-
-  rejectedCount = computed(
-    () => this.credits().filter((c) => this.normalizeStatus(c.status) === CreditStatus.REJECTED).length
   );
 
   filteredCredits = computed(() => {
@@ -78,7 +87,7 @@ export class Credits implements OnInit {
       return (
         String(credit.id).toLowerCase().includes(query) ||
         String(credit.customerId ?? '').toLowerCase().includes(query) ||
-        (credit.reasonOfCustomer ?? '').toLowerCase().includes(query) ||
+        (credit.reasonOfCustomer ?? credit.reason ?? '').toLowerCase().includes(query) ||
         String(credit.status ?? '').toLowerCase().includes(query)
       );
     });
@@ -90,6 +99,10 @@ export class Credits implements OnInit {
 
   @HostListener('document:keydown.escape')
   onEscapeKey(): void {
+    if (this.decisionCredit() && !this.isSubmittingDecision()) {
+      this.closeDecisionModal();
+      return;
+    }
     if (this.isModalOpen() && !this.isSubmitting()) {
       this.closeModal();
     }
@@ -170,65 +183,70 @@ export class Credits implements OnInit {
     });
   }
 
-  acceptCredit(credit: CreditRequestResponseModel): void {
-    if (this.processingId() !== null) return;
-
-    this.processingId.set(credit.id);
-    this.processingAction.set('accept');
-    this.errorMessage.set(null);
-
-    this.creditsService.acceptCredit(credit.id).subscribe({
-      next: (updated) => {
-        this.credits.update((list) =>
-          list.map((item) =>
-            item.id === credit.id
-              ? updated && updated.status
-                ? updated
-                : { ...item, status: CreditStatus.ACCEPTED }
-              : item
-          )
-        );
-        this.processingId.set(null);
-        this.processingAction.set(null);
-        this.showSuccess(`Credit #${credit.id} has been accepted.`);
-      },
-      error: (err) => {
-        console.error('Failed to accept credit:', err);
-        this.errorMessage.set(`Failed to accept credit #${credit.id}. Please try again.`);
-        this.processingId.set(null);
-        this.processingAction.set(null);
-      },
-    });
+  openDecisionModal(credit: CreditResponseModel, action: DecisionAction): void {
+    this.decisionCredit.set(credit);
+    this.decisionAction.set(action);
+    this.decisionErrorMessage.set(null);
+    this.decisionForm.reset({ reason: '' });
   }
 
-  rejectCredit(credit: CreditRequestResponseModel): void {
-    if (this.processingId() !== null) return;
+  closeDecisionModal(): void {
+    if (this.isSubmittingDecision()) return;
+    this.decisionCredit.set(null);
+    this.decisionAction.set(null);
+    this.decisionErrorMessage.set(null);
+  }
 
-    this.processingId.set(credit.id);
-    this.processingAction.set('reject');
-    this.errorMessage.set(null);
+  confirmDecision(): void {
+    if (this.decisionForm.invalid) {
+      this.decisionForm.markAllAsTouched();
+      return;
+    }
 
-    this.creditsService.rejectCredit(credit.id).subscribe({
+    const credit = this.decisionCredit();
+    const action = this.decisionAction();
+
+    if (!credit || !action) return;
+
+
+
+    this.isSubmittingDecision.set(true);
+    this.decisionErrorMessage.set(null);
+    var payload: CreditDecisionRequestModel;
+    if(action === "accept") {
+       payload = {
+         status: CreditStatus.ACCEPTED,
+        reason: this.decisionForm.getRawValue().reason!.trim()
+      };
+    }else {
+      payload = {
+        status: CreditStatus.REJECTED,
+        reason: this.decisionForm.getRawValue().reason!.trim()
+      };
+    }
+
+    this.creditsService.makeDecision(credit.reference, payload).subscribe({
       next: (updated) => {
-        this.credits.update((list) =>
-          list.map((item) =>
-            item.id === credit.id
-              ? updated && updated.status
-                ? updated
-                : { ...item, status: CreditStatus.REJECTED }
-              : item
-          )
+        this.loadCredits();
+        this.isSubmittingDecision.set(false);
+        this.decisionCredit.set(null);
+        this.decisionAction.set(null);
+
+        this.showSuccess(
+          action === 'accept'
+            ? `Credit ${credit.reference} has been accepted.`
+            : `Credit ${credit.reference} has been rejected.`
         );
-        this.processingId.set(null);
-        this.processingAction.set(null);
-        this.showSuccess(`Credit #${credit.id} has been rejected.`);
       },
       error: (err) => {
-        console.error('Failed to reject credit:', err);
-        this.errorMessage.set(`Failed to reject credit #${credit.id}. Please try again.`);
-        this.processingId.set(null);
-        this.processingAction.set(null);
-      },
+        console.error(`Failed to ${action} credit:`, err);
+
+        this.decisionErrorMessage.set(
+          `Failed to ${action} credit ${credit.reference}.`
+        );
+
+        this.isSubmittingDecision.set(false);
+      }
     });
   }
 
@@ -280,13 +298,13 @@ export class Credits implements OnInit {
     return this.normalizeStatus(status) === CreditStatus.REJECTED;
   }
 
-  isProcessing(id: number | string, action?: 'accept' | 'reject'): boolean {
-    if (this.processingId() !== id) return false;
-    return action ? this.processingAction() === action : true;
-  }
-
   isFieldInvalid(fieldName: 'clientId' | 'amount' | 'duration' | 'reason'): boolean {
     const control = this.creditForm.controls[fieldName];
+    return control.invalid && (control.dirty || control.touched);
+  }
+
+  isDecisionReasonInvalid(): boolean {
+    const control = this.decisionForm.controls.reason;
     return control.invalid && (control.dirty || control.touched);
   }
 

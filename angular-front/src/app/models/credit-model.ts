@@ -11,14 +11,20 @@ export interface CreditRequestModel {
   reason: string;
 }
 
-export interface CreditRequestResponseModel {
-  id: number;
-  reference: string;
-  customerId: string;
+export interface CreditDecisionRequestModel {
+  status: CreditStatus;
+  reason: string;
+}
+
+export interface CreditResponseModel {
+  id: number | string;
   amount: number;
+  reference: string;
   duration: number;
-  status: CreditStatus | string;
+  customerId?: string;
+  reason?: string;
   reasonOfCustomer?: string;
-  reasonOfBank?: string;
+  status: CreditStatus | string;
   createdAt?: string;
+  clientName?: string;
 }
