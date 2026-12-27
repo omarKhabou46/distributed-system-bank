@@ -71,6 +71,23 @@ describe('Route Guards (authGuard & roleGuard)', () => {
     expect(router.serializeUrl(result as UrlTree)).toBe('/unauthorized');
   });
 
+  it('blocks CLIENT from Advisor Dashboard (/admin/dashboard) and allows ADMIN', () => {
+    const clientRouter = setupAuthMock({ authenticated: true, roles: [USER_ROLES.CLIENT] });
+    const route = { data: { roles: [USER_ROLES.ADMIN] }, parent: null } as unknown as ActivatedRouteSnapshot;
+    const state = { url: '/admin/dashboard' } as RouterStateSnapshot;
+
+    const clientResult = TestBed.runInInjectionContext(() => roleGuard(route, state));
+    expect(clientResult instanceof UrlTree).toBe(true);
+    expect(clientRouter.serializeUrl(clientResult as UrlTree)).toBe('/unauthorized');
+
+    TestBed.resetTestingModule();
+
+    const adminRouter = setupAuthMock({ authenticated: true, roles: [USER_ROLES.ADMIN] });
+    const adminResult = TestBed.runInInjectionContext(() => roleGuard(route, state));
+    expect(adminResult).toBe(true);
+    expect(adminRouter).toBeTruthy();
+  });
+
   it('blocks ADMIN from CLIENT-only routes and redirects to /unauthorized', () => {
     const router = setupAuthMock({ authenticated: true, roles: [USER_ROLES.ADMIN] });
     const route = { data: { roles: [USER_ROLES.CLIENT] }, parent: null } as unknown as ActivatedRouteSnapshot;
