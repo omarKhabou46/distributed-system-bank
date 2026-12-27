@@ -263,6 +263,16 @@ L'application est disponible sur `http://localhost:4200`.
 
 ---
 
+### images demo
+<img width="1851" height="1007" alt="image" src="https://github.com/user-attachments/assets/f4397661-8790-4d4c-9515-00ea047ac881" />
+
+<img width="1851" height="1007" alt="image" src="https://github.com/user-attachments/assets/2309e289-afef-4968-b2a1-58cfdfa1e5cb" />
+
+<img width="1851" height="1007" alt="image" src="https://github.com/user-attachments/assets/f964a1db-5c45-4980-ab5d-2623836d6421" />
+
+<img width="1851" height="1007" alt="image" src="https://github.com/user-attachments/assets/2965e20a-1992-431f-af5d-50b16942c2c2" />
+
+
 ## Contributeurs
 
 Ce projet a été réalisé par :
