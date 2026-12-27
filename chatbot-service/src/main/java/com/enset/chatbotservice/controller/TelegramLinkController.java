@@ -36,9 +36,5 @@ public class TelegramLinkController {
         return ResponseEntity.ok(status);
     }
 
-    @DeleteMapping("/link")
-    public ResponseEntity<Void> unlinkTelegramAccount(@AuthenticationPrincipal Jwt jwt) {
-        telegramLinkService.unlinkAccount(jwt.getSubject());
-        return ResponseEntity.noContent().build();
-    }
+
 }
