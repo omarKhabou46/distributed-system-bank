@@ -89,6 +89,7 @@ public class CreditRequestService {
             String reason
     ) {
 
+        System.out.println( "reference : " + reference );
         CreditRequest request = getByReference(reference);
 
         if (request.getStatus() != CreditRequestStatus.PENDING) {

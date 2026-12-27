@@ -8,7 +8,7 @@ export class CustomersService {
 
 
   private http = inject(HttpClient);
-  private readonly url = "http://localhost:8058/CUSTOMER-SERVICE/api/customer-service"
+  private readonly url = "http://localhost:8058/api/customer-service"
 
 
   getAllCustomers() : Observable<Customer[]> {

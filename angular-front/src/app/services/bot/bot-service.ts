@@ -10,7 +10,7 @@ export interface ChatStreamEvent {
 @Service()
 export class BotService {
   private http = inject(HttpClient);
-  private path = 'http://localhost:8058/CHATBOT-SERVICE/api/chat-service';
+  private path = 'http://localhost:8058/api/chat-service';
   private zone = inject(NgZone);
 
   chat(message: string, conversationId: string): Observable<string> {

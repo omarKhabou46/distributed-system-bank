@@ -1,26 +1,30 @@
 import { inject, Service } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import {CreditRequestModel, CreditRequestResponseModel} from '../../models/credit-model';
+import {
+  CreditDecisionRequestModel,
+  CreditRequestModel,
+  CreditResponseModel,
+} from '../../models/credit-model';
 
 @Service()
 export class CreditsService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = 'http://localhost:8060/api/credit-service';
 
-  getAllCredits(): Observable<CreditRequestResponseModel[]> {
-    return this.http.get<CreditRequestResponseModel[]>(this.baseUrl);
+  getAllCredits(): Observable<CreditResponseModel[]> {
+    return this.http.get<CreditResponseModel[]>(`${this.baseUrl}`);
   }
 
-  createCredit(credit: CreditRequestModel): Observable<CreditRequestResponseModel> {
-    return this.http.post<CreditRequestResponseModel>(this.baseUrl, credit);
+  createCredit(credit: CreditRequestModel): Observable<CreditResponseModel> {
+    return this.http.post<CreditResponseModel>(`${this.baseUrl}`, credit);
   }
 
-  acceptCredit(id: number | string): Observable<CreditRequestResponseModel> {
-    return this.http.put<CreditRequestResponseModel>(`${this.baseUrl}/credits/${id}/accept`, {});
+  makeDecision(
+    reference:  string,
+    decision: CreditDecisionRequestModel
+  ): Observable<CreditResponseModel> {
+    return this.http.patch<CreditResponseModel>(`${this.baseUrl}/${reference}/decision`, decision);
   }
 
-  rejectCredit(id: number | string): Observable<CreditRequestResponseModel> {
-    return this.http.put<CreditRequestResponseModel>(`${this.baseUrl}/credits/${id}/reject`, {});
-  }
 }
