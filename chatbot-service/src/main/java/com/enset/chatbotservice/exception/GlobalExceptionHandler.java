@@ -14,7 +14,22 @@ import java.time.Instant;
 @Slf4j
 public class GlobalExceptionHandler {
 
-
+    @ExceptionHandler(TelegramLinkException.class)
+    public ResponseEntity<ApiErrorResponse> handleTelegramLinkException(
+            TelegramLinkException ex,
+            HttpServletRequest request
+    ) {
+        HttpStatus status = ex.getStatus();
+        ApiErrorResponse body = new ApiErrorResponse(
+                Instant.now(),
+                status.value(),
+                status.getReasonPhrase(),
+                ex.getErrorCode().name(),
+                ex.getMessage(),
+                request.getRequestURI()
+        );
+        return ResponseEntity.status(status).body(body);
+    }
 
     @ExceptionHandler(ServiceTokenException.class)
     public ResponseEntity<ApiErrorResponse> handleServiceTokenException(

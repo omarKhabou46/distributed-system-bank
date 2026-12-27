@@ -63,10 +63,7 @@ public class McpClientConfig {
         return McpTransportContext.create(Map.copyOf(values));
     }
 
-    @Bean
-    McpClientCustomizer<McpClient.SyncSpec> mcpSyncClientCustomizer() {
-        return (connectionName, spec) -> spec.transportContextProvider(this::resolveTransportContext);
-    }
+
 
     @Bean
     McpSyncHttpClientRequestCustomizer mcpSyncHttpClientRequestCustomizer() {
