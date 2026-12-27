@@ -33,5 +33,18 @@ public class ChatBotController {
         );
     }
 
-
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping(value = "/chatStream",
+            produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public Flux<String> chatStream(
+            @RequestParam String message,
+            @RequestParam String conversationId,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        return chatBotService.chatStream(
+                message,
+                conversationId,
+                jwt.getTokenValue()
+        );
+    }
 }
