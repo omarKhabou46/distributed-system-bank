@@ -1,0 +1,321 @@
+<article class="ebank-card telegram-card" [class.telegram-card-compact]="compact()">
+  <!-- Card Header -->
+  <div class="telegram-card-header">
+    <div class="d-flex align-items-start gap-3">
+      <div class="telegram-brand-badge" aria-hidden="true">
+        <i class="bi bi-telegram"></i>
+      </div>
+
+      <div class="min-w-0">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+          <h2 class="telegram-card-title mb-0">Associer mon compte Telegram</h2>
+
+          @if (isLoadingStatus()) {
+            <span class="telegram-status-pill status-checking" role="status">
+              <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+              <span>Vérification...</span>
+            </span>
+          } @else if (hasConfirmedStatus() && isLinked()) {
+            <span class="telegram-status-pill status-linked" role="status">
+              <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+              <span>Compte Telegram associé</span>
+            </span>
+          } @else if (hasConfirmedStatus()) {
+            <span class="telegram-status-pill status-unlinked" role="status">
+              <i class="bi bi-link-45deg" aria-hidden="true"></i>
+              <span>Aucun compte Telegram associé</span>
+            </span>
+          } @else {
+            <span class="telegram-status-pill status-unknown" role="status">
+              <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+              <span>Statut indisponible</span>
+            </span>
+          }
+        </div>
+
+        <p class="telegram-card-description mb-0">
+          Reliez votre compte Telegram à votre identité E-Bank pour discuter en toute sécurité avec
+          votre assistant bancaire, consulter vos comptes et suivre vos demandes de crédit
+          directement depuis Telegram.
+        </p>
+      </div>
+    </div>
+
+    @if (compact()) {
+      <a class="btn btn-ebank-subtle btn-sm flex-shrink-0" routerLink="/client/telegram">
+        <span>Détails</span>
+        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      </a>
+    }
+  </div>
+
+  <!-- Card Body -->
+  <div class="telegram-card-body">
+    <!-- Status fetch error -->
+    @if (statusError(); as err) {
+      <div class="ebank-alert-danger mb-3" role="alert">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-exclamation-triangle-fill fs-5 flex-shrink-0" aria-hidden="true"></i>
+          <span class="small">{{ err }}</span>
+        </div>
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-danger rounded-3 flex-shrink-0"
+          (click)="loadStatus(true)"
+          [disabled]="isLoadingStatus()"
+        >
+          Réessayer
+        </button>
+      </div>
+    }
+
+    <!-- Action error (link generation or unlink) -->
+    @if (actionError(); as err) {
+      <div class="ebank-alert-danger mb-3" role="alert">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-x-circle-fill fs-5 flex-shrink-0" aria-hidden="true"></i>
+          <span class="small">{{ err }}</span>
+        </div>
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-danger rounded-3 flex-shrink-0"
+          (click)="dismissActionError()"
+          aria-label="Fermer l'alerte"
+        >
+          Fermer
+        </button>
+      </div>
+    }
+
+    <!-- Linked confirmation panel (only shown when backend confirms linked === true) -->
+    @if (hasConfirmedStatus() && isLinked()) {
+      <div class="telegram-confirmed-box mb-3" role="status">
+        <div class="d-flex align-items-start gap-3">
+          <span class="confirmed-icon" aria-hidden="true">
+            <i class="bi bi-patch-check-fill"></i>
+          </span>
+          <div class="flex-grow-1">
+            <div class="fw-semibold text-success-emphasis mb-1">
+              Votre identité E-Bank est associée à Telegram
+            </div>
+            <div class="d-flex flex-wrap gap-3 small text-muted">
+              @if (status()?.customerEmail; as email) {
+                <span>
+                  <i class="bi bi-envelope-check me-1" aria-hidden="true"></i>
+                  Identité : <strong class="text-dark">{{ email }}</strong>
+                </span>
+              }
+              @if (status()?.linkedAt; as linkedAt) {
+                <span>
+                  <i class="bi bi-calendar-check me-1" aria-hidden="true"></i>
+                  Associé le
+                  <strong class="text-dark tabular-nums">{{
+                    linkedAt | date: 'dd/MM/yyyy à HH:mm'
+                  }}</strong>
+                </span>
+              }
+              @if (!status()?.customerEmail && !status()?.linkedAt) {
+                <span>
+                  Vous pouvez désormais utiliser l'assistant bancaire E-Bank depuis Telegram.
+                </span>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Pending confirmation panel (link generated, NOT yet confirmed by backend) -->
+    @if (pendingLink(); as generated) {
+      <div class="telegram-pending-box mb-3" role="status">
+        <div class="d-flex align-items-start gap-3">
+          <span class="pending-icon" aria-hidden="true">
+            <i class="bi bi-hourglass-split"></i>
+          </span>
+          <div class="flex-grow-1 min-w-0">
+            <div class="fw-semibold mb-1">Finalisez l'association dans Telegram</div>
+            <p class="small text-muted mb-2">
+              @if (popupBlocked()) {
+                Votre navigateur a bloqué l'ouverture automatique de Telegram. Cliquez sur le bouton
+                ci-dessous pour ouvrir le bot et lancer la commande <code>/start</code>.
+              } @else {
+                Telegram s'est ouvert dans un nouvel onglet. Cliquez sur <strong>Démarrer</strong>
+                (<code>/start</code>) dans le bot, puis revenez ici et cliquez sur
+                <strong>Vérifier le statut</strong> pour confirmer l'association.
+              }
+            </p>
+
+            @if (generated.expiresAt) {
+              <div class="small text-muted mb-2">
+                <i class="bi bi-clock me-1" aria-hidden="true"></i>
+                Ce lien temporaire expire le
+                <strong class="tabular-nums">{{
+                  generated.expiresAt | date: 'dd/MM/yyyy à HH:mm'
+                }}</strong>
+                @if (formattedExpiryDuration(); as duration) {
+                  <span>({{ duration }})</span>
+                }
+                .
+              </div>
+            }
+
+            @if (awaitingVerificationNote()) {
+              <div class="pending-hint small mb-2">
+                <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+                L'association n'est pas encore confirmée par le serveur. Assurez-vous d'avoir envoyé
+                la commande <code>/start</code> dans Telegram puis réessayez.
+              </div>
+            }
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <a
+                class="btn btn-sm btn-telegram-outline"
+                [href]="generated.telegramLink"
+                target="_blank"
+                rel="noopener noreferrer"
+                (click)="popupBlocked.set(false)"
+              >
+                <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                <span>Ouvrir le lien Telegram</span>
+              </a>
+
+              <button
+                type="button"
+                class="btn btn-sm btn-ebank-subtle"
+                (click)="loadStatus(true)"
+                [disabled]="isLoadingStatus()"
+              >
+                <i
+                  class="bi bi-arrow-clockwise"
+                  [class.icon-spin]="isLoadingStatus()"
+                  aria-hidden="true"
+                ></i>
+                <span>Vérifier le statut</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Benefits list in full mode -->
+    @if (!compact() && !isLinked()) {
+      <div class="row g-2 mb-3">
+        <div class="col-12 col-md-4">
+          <div class="benefit-tile">
+            <i class="bi bi-shield-lock benefit-icon" aria-hidden="true"></i>
+            <div>
+              <div class="benefit-title">Lien sécurisé</div>
+              <div class="benefit-text">Code temporaire généré côté serveur via Keycloak.</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-md-4">
+          <div class="benefit-tile">
+            <i class="bi bi-lightning-charge benefit-icon" aria-hidden="true"></i>
+            <div>
+              <div class="benefit-title">Accès instantané</div>
+              <div class="benefit-text">Interrogez vos comptes et crédits depuis Telegram.</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-md-4">
+          <div class="benefit-tile">
+            <i class="bi bi-check2-circle benefit-icon" aria-hidden="true"></i>
+            <div>
+              <div class="benefit-title">Validation vérifiée</div>
+              <div class="benefit-text">Statut confirmé uniquement après validation serveur.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Primary Actions -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-1">
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        @if (isLinked()) {
+          <button
+            type="button"
+            class="btn btn-ebank-subtle"
+            (click)="loadStatus(true)"
+            [disabled]="isLoadingStatus() || isUnlinking()"
+          >
+            <i
+              class="bi bi-arrow-clockwise"
+              [class.icon-spin]="isLoadingStatus()"
+              aria-hidden="true"
+            ></i>
+            <span>Actualiser le statut</span>
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-telegram-outline"
+            (click)="linkTelegram()"
+            [disabled]="isGeneratingLink() || isLoadingStatus() || isUnlinking()"
+          >
+            @if (isGeneratingLink()) {
+              <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+              <span>Génération du lien...</span>
+            } @else {
+              <i class="bi bi-telegram" aria-hidden="true"></i>
+              <span>Réassocier</span>
+            }
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-unlink-danger"
+            (click)="unlinkTelegram()"
+            [disabled]="isUnlinking() || isLoadingStatus() || isGeneratingLink()"
+          >
+            @if (isUnlinking()) {
+              <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+              <span>Dissociation...</span>
+            } @else {
+              <i class="bi bi-x-circle" aria-hidden="true"></i>
+              <span>Dissocier Telegram</span>
+            }
+          </button>
+        } @else {
+          <button
+            type="button"
+            class="btn btn-telegram"
+            (click)="linkTelegram()"
+            [disabled]="isGeneratingLink()"
+          >
+            @if (isGeneratingLink()) {
+              <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+              <span>Génération du lien...</span>
+            } @else {
+              <i class="bi bi-telegram" aria-hidden="true"></i>
+              <span>Associer Telegram</span>
+            }
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-ebank-subtle"
+            (click)="loadStatus(true)"
+            [disabled]="isLoadingStatus()"
+          >
+            <i
+              class="bi bi-arrow-clockwise"
+              [class.icon-spin]="isLoadingStatus()"
+              aria-hidden="true"
+            ></i>
+            <span>Vérifier le statut</span>
+          </button>
+        }
+      </div>
+
+      @if (!compact()) {
+        <span class="small text-muted">
+          <i class="bi bi-lock-fill me-1" aria-hidden="true"></i>
+          Authentifié par Keycloak
+        </span>
+      }
+    </div>
+  </div>
+</article>

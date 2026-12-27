@@ -1,0 +1,13 @@
+package com.enset.chatbotservice.exception;
+
+public enum TelegramLinkErrorCode {
+    INVALID_CODE,
+    CODE_EXPIRED,
+    CODE_ALREADY_USED,
+    TELEGRAM_ALREADY_LINKED,
+    CUSTOMER_ALREADY_LINKED,
+    ALREADY_LINKED_TO_SAME_ACCOUNT,
+    BOT_NOT_CONFIGURED,
+    INVALID_IDENTITY,
+    LINK_NOT_FOUND
+}

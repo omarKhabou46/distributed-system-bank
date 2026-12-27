@@ -152,4 +152,53 @@ class McpClientConfigTest {
         assertThat(results.getT1()).isEqualTo("jwt-user-A");
         assertThat(results.getT2()).isEqualTo("jwt-user-B");
     }
+
+    @Test
+    void requestCustomizer_addsDelegatedIdentityHeadersForTelegramContext() {
+        McpSyncHttpClientRequestCustomizer customizer = config.mcpSyncHttpClientRequestCustomizer();
+        HttpRequest.Builder requestBuilder = HttpRequest.newBuilder();
+        URI endpoint = URI.create("http://localhost:8058/mcp");
+        McpTransportContext context = McpClientConfig.createDelegatedTransportContext(
+                "service-account-jwt",
+                "keycloak-sub-123",
+                "alice@ebank.ma",
+                "TELEGRAM"
+        );
+
+        customizer.customize(requestBuilder, "POST", endpoint, "{}", context);
+
+        HttpRequest request = requestBuilder.uri(endpoint).POST(HttpRequest.BodyPublishers.ofString("{}")).build();
+        assertThat(request.headers().firstValue(HttpHeaders.AUTHORIZATION))
+                .contains("Bearer service-account-jwt");
+        assertThat(request.headers().firstValue(McpClientConfig.DELEGATED_USER_SUB_HEADER))
+                .contains("keycloak-sub-123");
+        assertThat(request.headers().firstValue(McpClientConfig.DELEGATED_USER_EMAIL_HEADER))
+                .contains("alice@ebank.ma");
+        assertThat(request.headers().firstValue(McpClientConfig.AUTH_CHANNEL_HEADER))
+                .contains("TELEGRAM");
+    }
+
+    @Test
+    void requestCustomizer_omitsOptionalDelegatedEmailHeaderWhenBlank() {
+        McpSyncHttpClientRequestCustomizer customizer = config.mcpSyncHttpClientRequestCustomizer();
+        HttpRequest.Builder requestBuilder = HttpRequest.newBuilder();
+        URI endpoint = URI.create("http://localhost:8058/mcp");
+        McpTransportContext context = McpClientConfig.createDelegatedTransportContext(
+                "service-account-jwt",
+                "keycloak-sub-456",
+                null,
+                "TELEGRAM"
+        );
+
+        customizer.customize(requestBuilder, "POST", endpoint, "{}", context);
+
+        HttpRequest request = requestBuilder.uri(endpoint).POST(HttpRequest.BodyPublishers.ofString("{}")).build();
+        assertThat(request.headers().firstValue(HttpHeaders.AUTHORIZATION))
+                .contains("Bearer service-account-jwt");
+        assertThat(request.headers().firstValue(McpClientConfig.DELEGATED_USER_SUB_HEADER))
+                .contains("keycloak-sub-456");
+        assertThat(request.headers().firstValue(McpClientConfig.DELEGATED_USER_EMAIL_HEADER)).isEmpty();
+        assertThat(request.headers().firstValue(McpClientConfig.AUTH_CHANNEL_HEADER))
+                .contains("TELEGRAM");
+    }
 }

@@ -27,7 +27,7 @@ export class BotService {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly zone = inject(NgZone);
-  private readonly path = `${environment.apiGatewayUrl}/api/chat-service`;
+  private readonly path = `${environment.apiGatewayUrl}/api/chat-service/admin`;
 
   chat(message: string, conversationId: string): Observable<string> {
     return this.http.get(`${this.path}/chat`, {
