@@ -5,6 +5,7 @@ import com.enset.creditservice.dao.CreditRequestRepository;
 import com.enset.creditservice.entity.CreditRequest;
 import com.enset.creditservice.entity.enumiration.CreditRequestStatus;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,9 +22,7 @@ public class CreditRequestService {
     public CreditRequest createRequest(
             BigDecimal amount,
             Integer duration,
-            String customerId,
-            String reason
-    ) {
+            String reason, String customerEmail) {
 
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException(
@@ -37,7 +36,8 @@ public class CreditRequestService {
             );
         }
 
-        if (customerId == null || customerId.isBlank()) {
+        System.out.println("email :: " + customerEmail);
+        if (customerEmail == null || customerEmail.isBlank()) {
             throw new IllegalArgumentException(
                     "Client ID is required"
             );
@@ -46,7 +46,7 @@ public class CreditRequestService {
         CreditRequest request = new CreditRequest();
 
         request.setReference(generateReference());
-        request.setCustomerId(customerId);
+        request.setCustomerEmail(customerEmail);
         request.setAmount(amount);
         request.setDuration(duration);
         request.setReasonOfCustomer(reason);
@@ -56,15 +56,15 @@ public class CreditRequestService {
     }
 
     @Transactional(readOnly = true)
-    public List<CreditRequest> getMyRequests(String clientId) {
+    public List<CreditRequest> getMyRequests(String customerEmail) {
 
-        if (clientId == null || clientId.isBlank()) {
+        if (customerEmail == null || customerEmail.isBlank()) {
             throw new IllegalArgumentException(
                     "Client ID is required"
             );
         }
 
-        return repository.findByCustomerId(clientId);
+        return repository.findAllByCustomerEmail(customerEmail);
     }
 
     @Transactional(readOnly = true)
